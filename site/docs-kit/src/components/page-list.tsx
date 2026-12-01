@@ -5,8 +5,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { ThemeRow } from './chrome';
 import { SearchField } from './search-trigger';
 
-/** A page of the list. `code` writes its title as code, as a page named for a file is (`.reylo.yaml`); `external` marks a page that leaves the docs, with the links' ↗. */
-export type PageListEntry = { title: string; href: string; code?: boolean; external?: boolean };
+/** A page of the list. `code` writes its title as code, as a page named for a file is (`.reylo.yaml`); `badge` shows a quiet pill beside its name, such as `Preview`; `external` marks a page that leaves the docs, with the links' ↗. */
+export type PageListEntry = { title: string; href: string; code?: boolean; badge?: string; external?: boolean };
 
 /** A page of a group. `items` are the pages under it, listed after it a level in. */
 export type PageListItem = PageListEntry & { items?: PageListEntry[] };
@@ -47,6 +47,7 @@ function Groups({ list, onPick }: { list: PageList; onPick?: () => void }) {
   const entry = (item: PageListEntry) => (
     <Link key={item.href} href={item.href} className="dk-pages-item" aria-current={item.href === list.current ? 'page' : undefined} onClick={onPick}>
       {item.code ? <code>{item.title}</code> : item.title}
+      {item.badge ? <span className="dk-pages-badge">{item.badge}</span> : null}
       {item.external ? (
         <span aria-hidden className="dk-pages-out">
           ↗

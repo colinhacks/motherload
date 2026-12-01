@@ -62,6 +62,9 @@ export async function docsMdxOptions(environment: Environment, options: DocsMdxO
       // Shiki's WebAssembly regex engine in place of Fumadocs' JavaScript one: the same tokens, and
       // Reylo's compile in 3.9 s instead of 8.6 s, nearly all of it the types in Twoslash's popups.
       engine: 'oniguruma',
+      // Shiki stops tokenizing a line after 500 ms and paints the rest of it in one colour, so a busy
+      // build machine published a page's first block miscoloured. A block's colours never depend on the clock.
+      tokenizeTimeLimit: 0,
       transformers: [...(rehypeCodeDefaultOptions.transformers ?? []), diagnosticsTransformer, ...twoslash, ...(options.transformers ?? []), hangingIndent],
       langs,
       ...(options.themes && { themes: options.themes }),

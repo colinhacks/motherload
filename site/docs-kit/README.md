@@ -17,7 +17,8 @@ Its source is this repository: `~/Documents/docs-kit` on the maintainer's Mac, p
 | Document | `src/components/document.tsx`, `src/components/head-scripts.ts` | `DocsDocument`, for the site's `app/root.tsx`: `<html>`, the charset and viewport, the route's meta and links, Fumadocs' provider for React Router, with search off unless the site names its index (`search`, below), and three head scripts: `tabsRestoreScript` puts a saved tab choice in a stale spelling right before the tabs read it, `TABS_PREPAINT_SCRIPT` shows every saved tab choice from the first paint, and `KEEP_IN_PLACE_SCRIPT` keeps a pressed tab (or a `[data-keep-in-place]` toggle) under the pointer when the content above it changes height |
 | Site config | `src/site.ts` (`docs-kit/site`) | `defineSite`, for the site's `docs.config.ts` ([A site's config and routes](#a-sites-config-and-routes)): what differs between sites, from the name and address to the footer; `siteMeta`, a page's title, description, canonical and Markdown links, and Open Graph and X tags; `structuredData`, the first page's schema.org data |
 | Page route | `src/page.tsx` (`docs-kit/page`), `src/page.server.ts` (`docs-kit/page.server`) | `<DocsPage>` and `pageMeta`, for the site's `app/routes/page.tsx`, with `pageLoader` as its loader: the page in the shell with its sections after it, its meta tags, its link preview and the address of its Markdown |
-| Routes | `src/routes.ts` (`docs-kit/routes`), `src/routes/` | `docsRoutes`, for the site's `app/routes.ts`: the pages, `/404`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest` and each page's `.md`; `docsPrerender`, their paths for `react-router.config.ts` |
+| Routes | `src/routes.ts` (`docs-kit/routes`), `src/routes/` | `docsRoutes`, for the site's `app/routes.ts`: the pages, `/404`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, each page's link preview and each page's `.md`; `docsPrerender`, their paths for `react-router.config.ts` |
+| Link previews | `src/og.tsx` (`docs-kit/og`), `src/routes/og.ts` | A card for each page, drawn at build time by @vercel/og: the site's logo and the page's title beside its mark, blown up and faded, in the site's fonts and colours ([Link previews](#link-previews)) |
 | Not found | `src/components/not-found.tsx` | `NotFound`, the page for a missing address, and `DocsErrorBoundary`, the site root's error boundary |
 | Page files | `src/mdx/page-files.ts` (`docs-kit/mdx`) | `pageSlugs`, `pageFiles` and `sitePages`: a site's pages and each page's MDX files, read from its folder in plain Node, for its remark plugins and scripts |
 | Saved tabs from the first paint | `src/components/prepaint.tsx` | A tab group with a `groupId` server-renders every panel and is marked for the head script until it hydrates, so a reader whose saved choice is not the default sees no switch (on Reylo's page, with MySQL saved, 20 of 20 reloads near a group had shifted, up to 0.507) |
@@ -126,8 +127,10 @@ export default defineSite({
   x: { creator: '@colinhacks', site: '@pullfrogai' },
   footer: 'Released under the MIT License. Copyright © 2026 Colin McDonnell.',
   color: '#0D0E10', // the manifest's background and theme
-  ogAlt: 'Motherload: import data files into TypeScript, fully typed.', // the link preview's alt text, with its type and size
-  // the first page's schema.org data, for a library
+  ogAlt: 'Motherload: import data files into TypeScript, fully typed.', // the site's own link preview's alt text, with its type and size
+  og: { titleFont: 'Geist', fonts: [{ name: 'Geist', file: 'assets/fonts/Geist-600.ttf', weight: 600 }] }, // each page's card's logo, fonts and colours (Link previews)
+  pageUrl: (slug) => `https://motherload.dev/docs/${slug}`, // each page's address, for a site that routes its pages itself
+  // the first page's schema.org data, for a library; one language or a list
   software: { language: 'TypeScript', platform: 'Node.js', license: 'https://opensource.org/licenses/MIT' },
 });
 ```
@@ -156,11 +159,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 }
 ```
 
-Any other prop goes to `DocsShell`, such as `fold` or `titleAside`. A page's link preview is the first of these that exists:
-
-- `public/og/<slug>.png`
-- `public/og/index.png`
-- `app/routes/opengraph-image.tsx`, at `/opengraph-image.png?<hash of the file>`
+Any other prop goes to `DocsShell`, such as `fold` or `titleAside`.
 
 ### The routes
 
@@ -177,22 +176,27 @@ Its `react-router.config.ts` renders the same paths to files:
 
 ```ts title="react-router.config.ts"
 import type { Config } from '@react-router/dev/config';
-import { docsPrerender } from 'docs-kit/routes';
+import { docsPrerender, writeNotFoundPage } from 'docs-kit/routes';
 
-export default { ssr: false, prerender: [...docsPrerender(), '/opengraph-image.png'] } satisfies Config;
+export default {
+  ssr: false,
+  prerender: [...docsPrerender(), '/opengraph-image.png'],
+  buildEnd: writeNotFoundPage, // 404.html, the page a static host serves for a missing address
+} satisfies Config;
 ```
 
 Each route has an option:
 
 | Address | Option | Serves |
 | --- | --- | --- |
-| `/`, `/<slug>` | `page` | the site's `routes/page.tsx` |
+| `/`, `/<slug>` | `page` | the site's `routes/page.tsx`; with `false`, the site routes its pages itself |
 | `/<slug>.md`, `/index.md` | `markdown` | each page as Markdown, on a site of several pages |
 | `/llms.txt` | `llms` | every page as Markdown, in reading order |
 | `/404` | `notFound` | the page for a missing address |
 | `/robots.txt` | `robots` | every page open to crawlers, and the sitemap |
 | `/sitemap.xml` | `sitemap` | every page's address |
 | `/manifest.webmanifest` | `manifest` | the name, description and colour, with `public/icon-192.png` and `public/icon-512.png` |
+| `/og/<slug>.png`, `/og/index.png` | `og` | each page's link preview ([Link previews](#link-previews)) |
 
 An option names the site's own file in place of Docs Kit's, or leaves the route out with `false`:
 
@@ -211,18 +215,84 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 }
 ```
 
+### Link previews
+
+Every page gets its own link preview, drawn at build time: the site's logo at the top left and the page's title at the foot, beside the site's mark blown up and cropped by the card's edges in a faded colour.
+
+```ts title="docs.config.ts"
+export default defineSite({
+  // ...
+  og: {
+    // 44px tall; the site's name in the title's font when none
+    logo: ogLogo,
+    // drawn 720px tall on the right, cropped by the edges; none when none
+    mark: { viewBox: '0 0 400 235.47', d: markPath },
+    // ttf, otf or woff files; @vercel/og's Geist when none
+    fonts: [{ name: 'Geist', file: 'assets/fonts/Geist-600.ttf', weight: 600 }],
+    titleFont: 'Geist',
+    titleWeight: 600, // the default
+    colors: { background: '#0e0e0e', title: '#fafafa', mark: 'rgba(251, 196, 14, 0.2)' }, // the defaults
+  },
+});
+```
+
+Satori draws the logo, so it is an element of flex boxes, text and SVG, and it may differ by page:
+
+```tsx title="components/og-logo.tsx"
+import type { OgPage } from 'docs-kit/og';
+
+export function ogLogo({ slug }: OgPage) {
+  return (
+    <svg width={211} height={44} viewBox="0 0 1236 258">
+      <path fill="#fbc40e" d={slug.startsWith('migrate-') ? migrateWordmark : wordmark} />
+    </svg>
+  );
+}
+```
+
+A page's preview is the first of these that exists:
+
+- `public/og/<slug>.png`
+- the drawn card, at `/og/<slug>.png?<hash>`, for every page but the first when the site draws its own
+- `public/og/index.png`
+- `app/routes/opengraph-image.tsx`, at `/opengraph-image.png?<hash of the file>`
+
+The hash covers the page's title, the drawing and the site's config, so X and Slack fetch the card again once it changes. The alternative text is the site's name and the title.
+
+A site that routes its pages itself spreads the card routes beside its own, with the slugs of the pages it builds:
+
+```ts title="app/routes.ts"
+...ogRoutes({ pages: ['', 'cli', 'migrate-cli'] }),
+```
+
+```ts title="react-router.config.ts"
+prerender: [...ogPrerender(['', 'cli', 'migrate-cli'])],
+```
+
+Its page route takes the address from `ogImage(slug)`, and a card for a page outside `content/docs` comes from `ogCard`:
+
+```ts title="app/routes/blog-og.ts"
+import { ogCard } from 'docs-kit/og';
+import site from '@/docs.config';
+
+export async function loader() {
+  return ogCard({ slug: 'blog/launch', title: 'Launch', url: 'https://reylo.dev/blog/launch', name: site.name }, site.og);
+}
+```
+
 ### The site's own routes
 
 A route of the site's own builds its meta tags and Markdown from the same pieces:
 
 ```ts
-import { markdownOf, ogImage, source } from 'docs-kit/page.server'; // build time only: in a loader
+import { markdownOf, ogCardHash, ogImage, source } from 'docs-kit/page.server'; // build time only: in a loader
 import { siteMeta } from 'docs-kit/site';
 import { pageFiles, pageSlugs, sitePages } from 'docs-kit/mdx'; // plain node: remark plugins, scripts
 
 source.getPage(['postgres']); // fumadocs' source over content/docs
 await markdownOf('postgres', expandErrors); // a page as markdown, each file rewritten first
 await ogImage('postgres'); // a page's link preview
+await ogCardHash(title); // the hash a card drawn by the site's own route carries
 siteMeta(site, { title: 'Showcase', description, url, markdown, image, index: false }); // kept out of search
 pageSlugs(); // ['', 'mysql', 'postgres']
 pageFiles(); // content/docs/index.mdx, then content/sections/*.mdx

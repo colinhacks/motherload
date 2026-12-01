@@ -24,7 +24,7 @@ import { prepaintMarks, usePrepaintReady } from './prepaint';
  * `<VariantTabs group values follow>` shows no strip, only the chosen panel: it follows the choice
  * made elsewhere on the page, as the TypeScript under an example's tabbed SQL does.
  */
-export function VariantTabs({ group, values, follow = false, children }: { group: string; values: readonly string[]; follow?: boolean; children: ReactNode }) {
+export function VariantTabs({ group, values, badges, follow = false, children }: { group: string; values: readonly string[]; badges?: Partial<Record<string, string>>; follow?: boolean; children: ReactNode }) {
   const ref = usePrepaintReady<HTMLDivElement>();
   return (
     <Tabs ref={ref} {...prepaintMarks(group, true)} groupId={group} persist defaultValue={values[0]} className={follow ? 'dk-variant-follow' : 'dk-variant-tabs'}>
@@ -33,6 +33,7 @@ export function VariantTabs({ group, values, follow = false, children }: { group
           {values.map((value) => (
             <TabsTrigger key={value} value={value}>
               {value}
+              {badges?.[value] ? <span className="dk-tab-badge">{badges[value]}</span> : null}
             </TabsTrigger>
           ))}
         </TabsList>

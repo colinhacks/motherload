@@ -89,6 +89,29 @@
   @apply pb-3;
 }
 
+/* A quiet hairline pill beside a page's h1 (such as `Preview` on a preview dialect's page),
+   sized on a whole-pixel line so its label sits optically centred in the pill and the pill sits
+   level with the heading's capitals. */
+#nd-page h1 .dk-title-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-inline-start: 0.625rem;
+  padding: 4px 9px 3px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  color: var(--color-fd-muted-foreground);
+  vertical-align: middle;
+  /* Lifted 3.5px to centre on the 30px h1's cap band (measured +2.55px low at -1px, ink-align.mjs). */
+  translate: 0 -3.5px;
+  white-space: nowrap;
+}
+
 /* The subheader under the title, the page's first element (`<p className="dk-subheader">`, which
    can hold inline code where the frontmatter's description cannot): Fumadocs' description size
    and colour, with 2rem under it before the first paragraph, where it had 1.25rem, the gap
@@ -1753,6 +1776,46 @@ html #nd-page .prose table {
 
 .dk-pages-item[aria-current='page'] code {
   background-color: color-mix(in oklab, var(--dk-code-tint) var(--dk-wash-toc-active), transparent);
+}
+
+/* A quiet hairline pill beside a page's name in the sidebar and mobile sheet (`badge` in its entry),
+   on a whole-pixel line so every copy snaps identically and sits optically centred. */
+.dk-pages-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-inline-start: 0.125rem;
+  /* 2px/3px lifts IBM Plex Sans 1px from +1.13px low inside the 19px pill (ink-align.mjs). */
+  padding: 2px 7px 3px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: 0.01em;
+  color: var(--color-fd-muted-foreground);
+  white-space: nowrap;
+}
+
+/* The same hairline pill inside a tab trigger (dialect tabs, code-tab strips). */
+.dk-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-inline-start: 0.375rem;
+  padding: 2px 6px 1px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: 0.01em;
+  color: var(--color-fd-muted-foreground);
+  /* Lifted 0.75px to level the pill against the tab label's cap band (measured +0.72px low, ink-align.mjs). */
+  translate: 0 -0.75px;
+  white-space: nowrap;
 }
 
 .dk-pages-item[aria-current='page']::before {
