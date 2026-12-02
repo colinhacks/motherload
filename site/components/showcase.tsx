@@ -1,8 +1,7 @@
 'use client';
 
-import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger } from 'fumadocs-ui/components/codeblock';
-import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
-import * as Twoslash from 'fumadocs-twoslash/ui';
+import * as Twoslash from 'darjeeling/components';
+import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger, ThemeSwitch } from 'darjeeling/components';
 import {
   Children,
   cloneElement,

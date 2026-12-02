@@ -20,20 +20,12 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "collections/*": [
-        "./.source/*"
       ]
-    },
-    "rootDirs": [
-      ".",
-      "./.react-router/types"
-    ]
+    }
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".react-router/types/**/*"
+    "**/*.tsx"
   ],
   "exclude": [
     "node_modules",

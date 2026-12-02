@@ -1,10 +1,9 @@
-import type { Root } from 'fumadocs-core/page-tree';
 import { use } from 'react';
 import browserCollections from 'collections/browser';
-import { DocsShell } from 'docs-kit/shell';
-import { ogImage, source } from 'docs-kit/page.server';
-import { siteMeta } from 'docs-kit/site';
-import type { Route } from './+types/formats';
+import { DocsShell, type PageTree } from 'darjeeling/shell';
+import { ogImage, source } from 'darjeeling/page.server';
+import { siteMeta } from 'darjeeling/site';
+import type { Route } from 'darjeeling/route';
 import { Brand } from '@/components/brand';
 import site from '@/docs.config';
 import { getMDXComponents } from '@/components/mdx';
@@ -22,7 +21,7 @@ export async function loader() {
   return { description: source.getPage([])?.data.description ?? '', tree: source.getPageTree(), image: await ogImage() };
 }
 
-export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
+export function meta({ loaderData }: Route.MetaArgs<typeof loader>): Route.MetaDescriptors {
   return loaderData ? siteMeta(site, { title: 'Every format', description: loaderData.description, url: site.url, markdown: `${site.url}/llms.txt`, image: loaderData.image, index: false }) : [];
 }
 
@@ -30,10 +29,10 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 // keeps the prerendered page.
 let loading: ReturnType<(typeof browserCollections.formats.raw)[string]> | undefined;
 
-export default function Formats({ loaderData }: Route.ComponentProps) {
+export default function Formats({ loaderData }: Route.ComponentProps<typeof loader>) {
   const { default: MDX, toc } = use((loading ??= browserCollections.formats.raw['./index.mdx']!()));
   return (
-    <DocsShell tree={loaderData.tree as Root} title="Every format" toc={toc} brand={<Brand />} github={site.repo}>
+    <DocsShell tree={loaderData.tree as PageTree} title="Every format" toc={toc} brand={<Brand />} github={site.repo}>
       <MDX components={getMDXComponents()} />
     </DocsShell>
   );

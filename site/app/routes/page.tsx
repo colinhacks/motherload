@@ -1,7 +1,7 @@
-import { CopyAgentPrompt } from 'docs-kit/components';
-import { DocsPage, pageMeta } from 'docs-kit/page';
-import { pageLoader } from 'docs-kit/page.server';
-import type { Route } from './+types/page';
+import { CopyAgentPrompt } from 'darjeeling/components';
+import { DocsPage, pageMeta } from 'darjeeling/page';
+import { pageLoader } from 'darjeeling/page.server';
+import type { Route } from 'darjeeling/route';
 import { Brand } from '@/components/brand';
 import { getMDXComponents } from '@/components/mdx';
 
@@ -13,21 +13,21 @@ import { getMDXComponents } from '@/components/mdx';
  */
 const FOLD = ['#setup'];
 
-/** Run at build time only, when the page is rendered to a file (react-router.config.ts). */
+/** Run at build time only, when the page is rendered to a file (vite.config.ts). */
 export async function loader(args: Route.LoaderArgs) {
   return pageLoader(args);
 }
 
-export function meta(args: Route.MetaArgs): Route.MetaDescriptors {
+export function meta(args: Route.MetaArgs<typeof loader>): Route.MetaDescriptors {
   return pageMeta(args);
 }
 
 /**
- * Docs Kit's page: content/docs/index.mdx and then each section of content/sections/. "Copy agent
+ * darjeeling's page: content/docs/index.mdx and then each section of content/sections/. "Copy agent
  * prompt" at the right end of the title's row copies the agent card at the top of Setup, as on Reylo's
  * page (the maintainer, 2026-10-20: "a copyable agent prompt for Motherload, the same way that we do
  * for Reylo. Make it visible, very visible at the top of the page").
  */
-export default function Page({ loaderData }: Route.ComponentProps) {
+export default function Page({ loaderData }: Route.ComponentProps<typeof loader>) {
   return <DocsPage data={loaderData} brand={<Brand />} components={getMDXComponents()} fold={FOLD} titleAside={<CopyAgentPrompt />} />;
 }

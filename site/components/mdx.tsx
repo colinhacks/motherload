@@ -1,10 +1,10 @@
-import { AgentPrompt, docsMdxComponents } from 'docs-kit/components';
+import { AgentPrompt, docsMdxComponents } from 'darjeeling/components';
 import type { MDXComponents } from 'mdx/types';
 import type { ReactNode } from 'react';
 import { HowItWorksDiagram } from './how-it-works-diagram';
 
 /**
- * docs-kit's components (headings with the link icon in the margin and the copy-as-Markdown
+ * darjeeling's components (headings with the link icon in the margin and the copy-as-Markdown
  * button, accordions, tabs, `<Details>`, code tabs and Twoslash's popups) and Motherload's own.
  */
 export function getMDXComponents(components?: MDXComponents) {

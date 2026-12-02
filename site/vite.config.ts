@@ -1,18 +1,38 @@
-import path from 'node:path';
-import { docsKit } from 'docs-kit/vite';
+import { docsRoutes, route } from 'darjeeling/routes';
+import { darjeeling } from 'darjeeling/vite';
 import { defineConfig } from 'vite';
-import * as mdxConfig from './source.config.ts';
 
-// docs-kit's plugins (docs-kit/src/vite.ts): fumadocs-mdx over source.config.ts, Tailwind 4, React
-// Router, and what keeps `vite dev` cheap on a large page (one compile per edit, a small module, a
-// section re-rendered alone). `@/` is the site's root; `collections` is fumadocs-mdx's generated
-// .source/ (lib/source.ts).
+// The page is content/docs/index.mdx, the opening and the hero, and one file per h2 section in
+// content/sections/ (lib/page-files.ts), so that an edit compiles one section. The showcase
+// (app/routes/showcase.tsx) and Every format (app/routes/formats.tsx) are collections of their own,
+// so the docs' page tree never lists them. Exported, so that `collections/server` and
+// `collections/browser` are typed from it.
+export const collections = { sections: 'content/sections', showcase: 'content/showcase', formats: 'content/formats' };
+
+// darjeeling's plugins (`darjeeling/vite`): the collections, Tailwind 4, the routes, and what
+// keeps `vite dev` cheap on a large page (one compile per edit, a small module, a section
+// re-rendered alone). Every collection takes lib/mdx-options.ts, imported inside the options so that
+// only the build loads it (and TypeScript with it). `@/` is the site's root.
+//
+// The routes: darjeeling's (the page at /, the page a missing address gets, /llms.txt, robots.txt, the
+// sitemap and the manifest), the showcase and Every format (two unlisted pages for screenshots), and
+// the link preview, each written to a file in build/client at build time, and the page for a
+// missing address to 404.html, which Vercel serves.
 export default defineConfig({
-  plugins: docsKit(mdxConfig),
+  plugins: darjeeling({
+    mdx: async (environment) => (await import('./lib/mdx-options.ts')).mdxOptions(environment),
+    collections,
+    root: 'app/root.tsx',
+    routes: [
+      ...docsRoutes({ page: 'routes/page.tsx' }),
+      route('showcase', 'routes/showcase.tsx'),
+      route('formats', 'routes/formats.tsx'),
+      route('opengraph-image.png', 'routes/opengraph-image.tsx'),
+    ],
+  }),
   resolve: {
     alias: {
       '@': import.meta.dirname,
-      collections: path.join(import.meta.dirname, '.source'),
     },
   },
   server: { port: 3312 },

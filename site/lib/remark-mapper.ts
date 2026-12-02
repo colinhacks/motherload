@@ -2,10 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { createProcessor } from '@mdx-js/mdx';
-import { remarkCodeTab } from 'fumadocs-core/mdx-plugins';
-import { pageFiles } from 'docs-kit/mdx';
+import { pageFiles, remarkCodeTab } from 'darjeeling/mdx';
 
-// Twoslash runs TypeScript's JavaScript API (6.0, from fumadocs-twoslash), which cannot run a
+// Twoslash runs TypeScript's JavaScript API (6.0, from darjeeling), which cannot run a
 // content mapper. So each `ts twoslash` block that imports a file shown on the page (a code block
 // titled `config.toml`) gets, as hidden files, the modules Motherload's mapper returns for those
 // files: `config.d.toml.ts`, which `./config.toml` resolves to under allowArbitraryExtensions.
@@ -26,7 +25,7 @@ function declarationName(file: string): string {
   return `${file.slice(0, dot)}.d${file.slice(dot)}.ts`;
 }
 
-/** A block's file name: its `title`, or its `tab` in a group of code tabs (Fumadocs' remarkCodeTab moves `tab` into `data`). */
+/** A block's file name: its `title`, or its `tab` in a group of code tabs (darjeeling's remarkCodeTab moves `tab` into `data`). */
 const titleOf = (node: Code) => /title="([^"]+)"/.exec(node.meta ?? '')?.[1] ?? node.data?.tab;
 
 // The files Motherload reads, as its loaders' filters take them.
@@ -35,9 +34,9 @@ const DATA = /(\.toml|\.ya?ml|\.json5|\.jsonc|\.csv|\.tsv|\.txt|\.md|(?:^|\/)\.e
 // `import config from "./config.toml"` and a bare `import "./.env"`.
 const IMPORT = /\b(?:from|import)\s+["']\.\/([^"']+)["']/g;
 
-/** A file of the page as Fumadocs has it when this plugin runs: MDX parsed, then code tabs grouped. */
+/** A file of the page as darjeeling has it when this plugin runs: MDX parsed, then code tabs grouped. */
 function parse(file: string): Node {
-  // fumadocs-mdx takes the frontmatter off before it parses.
+  // darjeeling takes the frontmatter off before it parses.
   const text = readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, (m) => '\n'.repeat(m.split('\n').length - 1));
   const processor = createProcessor();
   const tree = processor.parse(text) as unknown as Node;
@@ -62,7 +61,7 @@ export function remarkMapper() {
   // The build runs in site/.
   const site = process.cwd();
   return (tree: Node, file: { path?: string; data?: Record<string, unknown> }) => {
-    // The page is several files, shown in order (docs-kit's `pageFiles`): its opening, then a file per
+    // The page is several files, shown in order (darjeeling's `pageFiles`): its opening, then a file per
     // section. Each import is typed from the nearest block above it with the file's name, across
     // all of them, so a page can show a file twice, such as a working config.toml and then a broken
     // one; failing that, from the first one below it, as in a group of tabs whose first tab is

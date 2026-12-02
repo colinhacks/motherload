@@ -1,16 +1,14 @@
-import type { applyMdxPreset } from 'fumadocs-mdx/config';
-
-type Environment = Parameters<ReturnType<typeof applyMdxPreset>>[0];
+import type { Environment } from 'darjeeling/vite';
 
 /**
- * The MDX options of every page on the site: docs-kit's (each section's Markdown on its heading,
+ * The MDX options of every page on the site: darjeeling's (each section's Markdown on its heading,
  * Twoslash with its cache and the `// @hover:` directive, the hanging indent of wrapped code, each
  * distinct popup built once), with Motherload's own: the modules Motherload's mapper returns for
  * the page's data files, put into each block that imports them (lib/remark-mapper.ts), Twoslash's
  * options (lib/twoslash.ts), the languages of the data files, and the palette.
  */
 export async function mdxOptions(environment: Environment) {
-  const { docsMdxOptions } = await import('docs-kit/mdx');
+  const { docsMdxOptions } = await import('darjeeling/mdx');
   const { remarkMapper } = await import('./remark-mapper.ts');
   const { motherloadTwoslash } = await import('./twoslash.ts');
   return docsMdxOptions(environment, {

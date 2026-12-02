@@ -1,9 +1,8 @@
 import './global.css';
-import { DocsErrorBoundary } from 'docs-kit/components';
-import { DocsDocument } from 'docs-kit/document';
+import { DocsErrorBoundary } from 'darjeeling/components';
+import { DocsDocument } from 'darjeeling/document';
 import type { ReactNode } from 'react';
-import { Outlet } from 'react-router';
-import type { Route } from './+types/root';
+import type { Route } from 'darjeeling/route';
 import caveatLatin from '../assets/fonts/caveat-latin.woff2?url';
 import mono400Latin from '../assets/fonts/ibm-plex-mono-400-latin.woff2?url';
 import mono500Latin from '../assets/fonts/ibm-plex-mono-500-latin.woff2?url';
@@ -18,7 +17,7 @@ import fontsCss from './fonts.css?url';
 // fallback, and the system's monospace behind Plex Mono. Their Latin files are preloaded, so they
 // make the first paint on any ordinary connection; a first view whose fonts take longer keeps the
 // fallbacks, and the next view has them cached. The faces are a stylesheet of their own, linked
-// here rather than imported by global.css: under `vite dev`, React Router serves the imported CSS
+// here rather than imported by global.css: under `vite dev`, darjeeling serves the imported CSS
 // as a stylesheet that it removes once the page hydrates, when Vite injects its own copy, and the
 // faces declared again then missed `optional`'s window, so the page went from Plex to Arial and
 // Menlo for the rest of the visit (the maintainer, 2026-10-21: "It actually starts showing me IBM
@@ -34,14 +33,10 @@ export const links: Route.LinksFunction = () => [
   { rel: 'apple-touch-icon', href: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
 ];
 
-// docs-kit's document: Fumadocs' provider, and the head scripts that show a saved tab choice from
-// the first paint and keep a pressed tab under the pointer.
-export function Layout({ children }: { children: ReactNode }) {
+// darjeeling's document, around every page: its provider (the theme and the search), and the head
+// scripts that show a saved tab choice from the first paint and keep a pressed tab under the pointer.
+export default function Root({ children }: { children: ReactNode }) {
   return <DocsDocument>{children}</DocsDocument>;
-}
-
-export default function App() {
-  return <Outlet />;
 }
 
 // What a failed navigation shows: the missing-address page for a 404 (a link to a page the site

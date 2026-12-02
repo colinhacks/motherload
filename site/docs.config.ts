@@ -1,8 +1,8 @@
-import { defineSite } from 'docs-kit/site';
+import { defineSite } from 'darjeeling/site';
 import { ogAlt } from './lib/og.ts';
 
-// What Motherload's docs are, for Docs Kit's routes, meta tags and structured data
-// (docs-kit/README.md, "A site's config"). motherload.dev is the address www.motherload.dev
+// What Motherload's docs are, for darjeeling's routes, meta tags and structured data
+// (darjeeling/README.md, "A site's config"). motherload.dev is the address www.motherload.dev
 // redirects to. The title is the name and what it does, under 60 characters so that Google does not
 // cut it, as Reylo's reads; the page's h1 stays the name alone.
 export default defineSite({

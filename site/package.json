@@ -3,26 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "react-router dev",
-    "build": "react-router typegen && tsc && react-router build && node docs-kit/src/check-routes.mjs build/client --lock routes.lock --vercel vercel.json",
+    "dev": "vite",
+    "build": "tsc && vite build && darjeeling-check-routes build/client --lock routes.lock --vercel vercel.json",
     "start": "vite preview --outDir build/client --port 3312"
   },
   "dependencies": {
-    "@react-router/node": "8.5.0",
-    "docs-kit": "link:./docs-kit",
-    "fumadocs-core": "^16.15.1",
-    "fumadocs-mdx": "^15.3.1",
-    "fumadocs-twoslash": "3.3.1",
-    "fumadocs-ui": "^16.15.1",
-    "isbot": "^5.2.2",
+    "darjeeling": "file:./darjeeling",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-router": "8.5.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@mdx-js/mdx": "3.1.1",
-    "@react-router/dev": "8.5.0",
-    "@shikijs/twoslash": "4.4.3",
     "@tailwindcss/vite": "^4.1.0",
     "@types/mdx": "^2.0.13",
     "@types/node": "^26.3.0",

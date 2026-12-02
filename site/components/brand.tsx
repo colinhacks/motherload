@@ -1,4 +1,4 @@
-/** The bars and the name, a link to the top of the page, and the status: docs-kit's chrome shows it at the top of the left column, or above the title below xl. */
+/** The bars and the name, a link to the top of the page, and the status: darjeeling's chrome shows it at the top of the left column, or above the title below xl. */
 export function Brand() {
   return (
     <div className="flex items-center gap-2.5">

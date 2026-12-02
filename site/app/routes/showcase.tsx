@@ -1,11 +1,10 @@
 import { use } from 'react';
 import browserCollections from 'collections/browser';
-import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock';
-import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { ComponentProps } from 'react';
-import { ogImage, source } from 'docs-kit/page.server';
-import { siteMeta } from 'docs-kit/site';
-import type { Route } from './+types/showcase';
+import { CodeBlock, defaultMdxComponents, Pre } from 'darjeeling/components';
+import { ogImage, source } from 'darjeeling/page.server';
+import { siteMeta } from 'darjeeling/site';
+import type { Route } from 'darjeeling/route';
 import { Popup, PopupContent, PopupTrigger, ShowcaseRoot, Shot } from '@/components/showcase';
 import site from '@/docs.config';
 
@@ -20,15 +19,16 @@ export async function loader() {
   return { description: source.getPage([])?.data.description ?? '', image: await ogImage() };
 }
 
-export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
+export function meta({ loaderData }: Route.MetaArgs<typeof loader>): Route.MetaDescriptors {
   return loaderData ? siteMeta(site, { title: 'Showcase', description: loaderData.description, url: site.url, markdown: `${site.url}/llms.txt`, image: loaderData.image, index: false }) : [];
 }
 
 const components = {
   ...defaultMdxComponents,
   // No copy button: it shows while the pointer is over a block, so it would be in the screenshot.
-  pre: (props: ComponentProps<'pre'>) => (
-    <CodeBlock {...props} allowCopy={false}>
+  // The bar keeps the copy button's empty slot.
+  pre: ({ ref: _ref, ...props }: ComponentProps<'pre'>) => (
+    <CodeBlock {...props} Actions={({ className }) => <div className={`empty:hidden ${className}`} />}>
       <Pre>{props.children}</Pre>
     </CodeBlock>
   ),

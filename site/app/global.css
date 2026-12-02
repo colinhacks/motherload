@@ -1,11 +1,11 @@
-/* The docs sites' shared stylesheet (docs-kit/src/style.css, a copy of ~/Documents/docs-kit): the
-   layout, the reading measure, prose, headings, the table of contents, code, Twoslash's popups,
-   collapsibles, tabs and the cursors. Below it, only what is Motherload's own: its palette, the
-   lantern's glow and the showcase. */
-@import 'docs-kit/style.css';
+/* The docs sites' shared stylesheet (darjeeling/dist/style.css, in the built copy of Darjeeling,
+   ~/Documents/docs-kit): the layout, the reading measure, prose, headings, the table of contents,
+   code, Twoslash's popups, collapsibles, tabs and the cursors. Below it, only what is Motherload's
+   own: its palette, the lantern's glow and the showcase. */
+@import 'darjeeling/style.css';
 
 /* The page's three faces (app/fonts.css, which app/root.tsx links: the files next/font served
-   before the site left Next.js), as the variables docs-kit's stylesheet reads: IBM Plex Sans for
+   before the site left Next.js), as the variables darjeeling's stylesheet reads: IBM Plex Sans for
    text, behind it its size-adjusted
    Arial; IBM Plex Mono for code, behind it the system's monospace; Caveat for the "Leave a star!"
    note. IBM Plex, one family for text and code, is the maintainer's choice of 2026-10-06. */
@@ -19,7 +19,7 @@
    The colours are the maintainer's choice of 2026-10-06, "Lantern": by day, ash
    grays and amber; by night, coal-black surfaces lit by amber, with a faint
    glow from the top left. `--ore` is the amber that marks links, the open type
-   name, the active table-of-contents entry and inline code (docs-kit's
+   name, the active table-of-contents entry and inline code (darjeeling's
    `--dk-accent`); `--color-fd-primary` is a deeper amber wherever the accent
    carries text. Code takes the same palette through Shiki's colour
    replacements (lib/mdx-options.ts); every one of its colours is at WCAG AA
@@ -284,7 +284,7 @@
   padding-inline: 20px;
 }
 
-/* The split block: two of Fumadocs' code blocks as the two panes of one card. main.ts takes the
+/* The split block: two of darjeeling's code blocks as the two panes of one card. main.ts takes the
    larger share, below which its types' cards open; the file takes 42%, or its own width where it
    is wider. A dragged divider sets main.ts's width instead. */
 .ml-split {
@@ -315,7 +315,7 @@
   font-size: 15px;
 }
 
-/* The code tabs: Fumadocs' code tabs, as the docs page's hero draws them (mono labels), at the
+/* The code tabs: darjeeling's code tabs, as the docs page's hero draws them (mono labels), at the
    showcase's size. The tabs fill the block, and the open tab's code fills the space below the
    labels, so a block made taller is one card. */
 .ml-tabs {
@@ -447,7 +447,7 @@
 }
 
 /* The hover cards, which Twoslash puts at the end of the page, in the code's own size, as on the
-   docs page, where both are 13px: docs-kit sets a card's code at `--dk-code-size`. */
+   docs page, where both are 13px: darjeeling sets a card's code at `--dk-code-size`. */
 html:has(.ml-showcase) {
   --shot-code-size: 17px;
   --dk-code-size: var(--shot-code-size);
@@ -462,7 +462,7 @@ html:has(.ml-showcase) .fd-twoslash-popover {
   font-size: var(--shot-code-size);
 }
 
-/* The type is a code block of its own inside the card, which Fumadocs sets at 13px. */
+/* The type is a code block of its own inside the card, which darjeeling sets at 13px. */
 html:has(.ml-showcase) .fd-twoslash-popover [role='region'],
 html:has(.ml-showcase) .twoslash-popup-code {
   font-size: var(--shot-code-size) !important;
