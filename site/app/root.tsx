@@ -20,8 +20,7 @@ import fontsCss from './fonts.css?url';
 // here rather than imported by global.css: under `vite dev`, darjeeling serves the imported CSS
 // as a stylesheet that it removes once the page hydrates, when Vite injects its own copy, and the
 // faces declared again then missed `optional`'s window, so the page went from Plex to Arial and
-// Menlo for the rest of the visit (the maintainer, 2026-10-21: "It actually starts showing me IBM
-// Plex Sans, and then it reverts to Arial"). A linked stylesheet stays put. The icons are the gold
+// Menlo for the rest of the visit (the maintainer, 2026-10-21). A linked stylesheet stays put. The icons are the gold
 // bars: public/favicon.ico, public/icon.svg and public/apple-icon.png.
 export const links: Route.LinksFunction = () => [
   { rel: 'stylesheet', href: fontsCss },

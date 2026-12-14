@@ -11,9 +11,7 @@ import { getMDXComponents } from '@/components/mdx';
 /*
  * Every format (content/formats/index.mdx): one main.ts that imports every file type Motherload
  * reads, in the docs page's own shell, so the block looks as the hero does, for screenshots. The
- * maintainer asked for it on 2026-10-20: "some other page, not intended for public viewing, that
- * just contains a code block like the one I'm attaching, with an example of importing every single
- * supported file type". Nothing on the site links here, and search engines are asked not to index it.
+ * maintainer asked for it on 2026-10-20. Nothing on the site links here, and search engines are asked not to index it.
  */
 
 /** Run at build time only: the page tree for the shell, and the meta tags' description and link preview. */

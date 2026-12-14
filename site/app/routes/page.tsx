@@ -25,8 +25,7 @@ export function meta(args: Route.MetaArgs<typeof loader>): Route.MetaDescriptors
 /**
  * darjeeling's page: content/docs/index.mdx and then each section of content/sections/. "Copy agent
  * prompt" at the right end of the title's row copies the agent card at the top of Setup, as on Reylo's
- * page (the maintainer, 2026-10-20: "a copyable agent prompt for Motherload, the same way that we do
- * for Reylo. Make it visible, very visible at the top of the page").
+ * page (the maintainer, 2026-10-20).
  */
 export default function Page({ loaderData }: Route.ComponentProps<typeof loader>) {
   return <DocsPage data={loaderData} brand={<Brand />} components={getMDXComponents()} fold={FOLD} titleAside={<CopyAgentPrompt />} />;

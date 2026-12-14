@@ -103,7 +103,7 @@ const boxHeight = 64;
 const gap = 79;
 const stackHeight = 3 * boxHeight + 2 * gap;
 // The stack's width, as it was drawn beside the file's card, which the maintainer struck on
-// 2026-10-20 ("I hate this. I think it sucks."): the hero's example above already shows a file
+// 2026-10-20: the hero's example above already shows a file
 // and the types it gets, as real code with hovers.
 const stackWidth = 296;
 

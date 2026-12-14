@@ -6,7 +6,7 @@
 //
 // The wordmark and the address over the headline, stacked on the left, beside the hero's main.ts
 // with every import, as the page's code tabs show it: the maintainer's pick on 2026-10-20 of six
-// candidates ("I like the headline beside the hero, option F"), over Reylo's layout with one import
+// candidates, over Reylo's layout with one import
 // and its typed popup, the formats as chips, a YAML file beside its type, and the bars alone. Drawn
 // by @vercel/og's ImageResponse (Satori) in the dark Lantern theme of app/global.css: IBM Plex Sans and
 // IBM Plex Mono (assets/fonts, SIL Open Font License, from IBM's releases) on the coal page with
