@@ -1,7 +1,7 @@
 # Lab: one universal plugin, five hosts
 
 > [!NOTE]
-> This is the loader template, copied on 2026-10-03 from dotsql (`~/Documents/projects/dotsql/lab/universal` at `e880388`), where it came from the porg repository (`~/Documents/projects/lando`, commit `bb06418` there, `478942c` in dotsql). motherload's loader in [src/](../../src) started from it ([DESIGN.md](../../DESIGN.md#the-starting-point-the-loader-template)); the template itself stays as it was, a record that each host runs one loader definition. Here `universal-toml` and `universal-toml-2` resolve through the repository's root `node_modules`, linked by `package.json`, so the commands below need no symlinks. `nub run typecheck` runs the content mapper check of `app/`.
+> This is the original loader template. Motherload's loader in [src/](../../src) started from it ([DESIGN.md](../../DESIGN.md#the-starting-point-the-loader-template)); the template itself stays as it was, a record that each host runs one loader definition. Here `universal-toml` and `universal-toml-2` resolve through the repository's root `node_modules`, linked by `package.json`, so the commands below need no symlinks. `nub run typecheck` runs the content mapper check of `app/`.
 
 `plugin/` is one npm package (`universal-toml`) with ONE plugin definition in `plugin/plugin.ts` and the contract plus adapters in `plugin/universal.ts`. `app/` imports `./config.toml` from `main.ts` and runs unchanged under Node, nub, Bun, esbuild (bare plugin and unplugin) and the TypeScript 7.1 content mapper. `name-match/` holds the tsconfig variants that answer "can a mapper run only for `bunfig.toml`?". The write-up is [`docs/universal-plugin.md`](../../docs/universal-plugin.md).
 
