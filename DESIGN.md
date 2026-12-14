@@ -317,7 +317,7 @@ A format package's manifest as `nub run build` writes it, `@motherload/yaml` her
     "./vite": { "types": "./src/vite.d.ts", "default": "./src/vite.js" }, // export default function yaml()
     "./jest": { "types": "./src/jest.d.ts", "default": "./src/jest.js" }
   },
-  "typescript": { "contentMapper": { "exec": ["node", "src/mapper.js"], "compilerOptions": [] } },
+  "typescript": { "contentMapper": { "exec": ["node", "src/mapper.js"], "extensions": [".yaml", ".yml"], "compilerOptions": [] } },
   "dependencies": { "@motherload/core": "0.0.0", "yaml": "2.9.1" }
 }
 ```
@@ -326,7 +326,7 @@ The `motherload` package's manifest has the same `typescript` field and the `./r
 
 | A project's setup | With `motherload` | With `@motherload/yaml` |
 | --- | --- | --- |
-| tsconfig entry | `{ "package": "motherload", "extensions": [ every extension it uses ] }` | `{ "package": "@motherload/yaml", "extensions": [".yaml", ".yml"] }` |
+| tsconfig entry | `{ "package": "motherload" }` | `{ "package": "@motherload/yaml" }` |
 | Node.js | `--import motherload/register` | `--import @motherload/yaml/register` |
 | esbuild | `plugins: [motherload()]` | `plugins: [yaml()]` from `@motherload/yaml/esbuild` |
 | webpack, Rspack | `motherload/webpack` | `@motherload/yaml/webpack` |
