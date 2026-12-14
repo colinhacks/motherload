@@ -6,6 +6,8 @@ coverage/
 
 # Local agent / loop state, not part of the repository
 .claude/
+/AGENTS.local.md
+/CLAUDE.local.md
 .frizz/
 
 # Lab emit output

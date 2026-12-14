@@ -1,5 +1,7 @@
 # Agent notes
 
+Read `AGENTS.local.md` when present for machine-specific setup. Keep local paths and account details there, not in commits.
+
 Read [PLAN.md](./PLAN.md) first: what Motherload is, what the maintainer decided, the content mapper facts and where each was confirmed, the steps, and what is open. [DESIGN.md](./DESIGN.md) holds one section per design decision with its alternatives and evidence; a change to a decision updates its section.
 
 The Motherload package types data-file imports (`.toml`, `.yaml`/`.yml`, `.jsonc`, `.json5`, `.env`, `.csv`, `.tsv`, `.txt`, `.md`): a TypeScript 7.1 content mapper, a preload and bundler plugins.
@@ -42,7 +44,7 @@ Prefer `nub` over `node`, `bun`, `npm`, `npx`, `pnpm` and `yarn`: run files with
 
 Work lands on `main` directly, with no branch or pull request. When a task is done and `nub run typecheck` and `nub run test` pass, commit it to `main` and push it to `origin` without asking. The push may also carry commits another session left unpushed on `main`; push them with it. Several sessions can work in this checkout at once, so stage only the files the task changed.
 
-A release is never cut by a push: run `nub run bump <version>`, commit and push it, then `keyward --reason "<the task>" -- gh workflow run release.yml -R colinhacks/motherload`, approve the run's `npm` deployment, and ask the maintainer to approve the release in `stager`, either in a terminal or with its notification's Approve button: each asks for one authenticator code, approves every staged version with it and resumes the run ([DESIGN.md](./DESIGN.md#releasing)). Never use `stager --web` or `stager approve`, whose browser flow asks for a passkey once per package, since the account cannot skip 2FA for five minutes; the notification did the same until stager's 276e7e6. After the approval, `stager --list` should show nothing of the release left: a partial approval leaves a package live with its dependencies still staged, as the first release's did for ten minutes.
+A push does not publish a release. Only dispatch `release.yml` for an approved release, then verify all packages have cleared npm staging ([release process](./DESIGN.md#releasing)).
 
 ## Writing conventions
 

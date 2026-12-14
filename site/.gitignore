@@ -1,3 +1,5 @@
 node_modules/
 build/
 *.tsbuildinfo
+/.react-router/
+/.source/
