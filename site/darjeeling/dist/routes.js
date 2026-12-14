@@ -33,7 +33,7 @@ export function docsRoutes({ page = own('page.tsx'), ...options } = {}) {
     const pages = pageSlugs();
     const markdown = pages.length > 1 ? pick('markdown', 'markdown.ts') : undefined;
     return [
-        ...(page ? [route(':slug?', page, { prerender: pages.map((slug) => `/${slug}`), ...idOf(page, 'page') })] : []),
+        ...(page ? [route('*', page, { prerender: pages.map((slug) => `/${slug}`), ...idOf(page, 'page') })] : []),
         ...(markdown ? pages.map((slug) => `${slug || 'index'}.md`).map((file) => route(file, markdown, { id: `darjeeling/markdown/${file}` })) : []),
         ...[
             ['404', pick('notFound', 'not-found.tsx')],

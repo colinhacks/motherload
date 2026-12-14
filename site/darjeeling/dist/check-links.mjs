@@ -61,8 +61,10 @@ function target(href, from) {
   if (url.startsWith('#')) url = from + url;
   if (!url.startsWith('/') || url.startsWith('//')) return null;
   const [beforeHash, hash = ''] = url.split('#');
-  const pathname = beforeHash.split('?')[0].replace(/(.)\/$/, '$1') || '/';
-  return { pathname, hash: decodeURIComponent(hash) };
+  const [rawPath, query = ''] = beforeHash.split('?');
+  const pathname = rawPath.replace(/(.)\/$/, '$1') || '/';
+  const section = !hash && query ? new URLSearchParams(query).get('section') ?? '' : '';
+  return { pathname, hash: decodeURIComponent(hash || section) };
 }
 
 /** Whether a path is a page or a file of the build, and the page's route if it's a page. */

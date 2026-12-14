@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
-/** A page of the list. `code` writes its title as code, as a page named for a file is (`.reylo.yaml`); `badge` shows a quiet pill beside its name, such as `Preview`; `external` marks a page that leaves the docs, with the links' ↗. */
+/** A page of the list. `code` writes its title as code, as a page named for a file is (`.reylo.yaml`); `chip` shows a right-aligned mono command/file chip beside its title (`nub install`, `nub.jsonc`); `badge` shows a quiet pill beside its name, such as `Preview`; `external` marks a page that leaves the docs, with the links' ↗. */
 export type PageListEntry = {
     title: string;
     href: string;
     code?: boolean;
+    chip?: string;
     badge?: string;
     external?: boolean;
 };
@@ -20,6 +21,8 @@ export type PageListGroup = {
 };
 /** The page list a site with several pages shows in its left column. */
 export type PageList = {
+    /** Optional header drawn above the page groups (e.g. a product or docs-root switcher). */
+    header?: ReactNode;
     groups: PageListGroup[];
     /** Links away from the docs, under a hairline at the foot of the list. */
     links?: PageListItem[];
@@ -29,10 +32,10 @@ export type PageList = {
     current: string;
 };
 /**
- * The left column: the name, the search field on a site with search, then the pages and after them
- * the links away from the docs, the theme switch and the note under the repository's link, all of
- * which scroll together, the name with the pages rather than pinned over them, and the foot rather
- * than pinned to the column's foot.
+ * The left column: the name (with a desktop collapse toggle), the search field on a site with
+ * search, then the pages and after them the links away from the docs and the theme switch.
+ * Collapsing sets `data-dk-sidebar-collapsed` on `<html>` (persisted in `localStorage`) and
+ * reveals a quiet top-left reopen button so the reader can bring the column back at any time.
  */
 export declare function PageListColumn({ list, brand, github }: {
     list: PageList;

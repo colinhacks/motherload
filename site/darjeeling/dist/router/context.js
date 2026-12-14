@@ -4,7 +4,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 // route's meta tags and links, the scripts that start the page, and the scroll restoration. The
 // document (`DocsDocument`) draws `<Meta>`, `<Links>`, `<ScrollRestoration>` and `<Scripts>` where
 // React Router's stood, and `useLocation` and `Link` (../components/link.tsx) read the same context.
-import { createContext, use, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 export const RouterContext = createContext(null);
 function useRouter() {
     const router = use(RouterContext);
@@ -65,9 +65,45 @@ export function isRouteErrorResponse(error) {
 const META_TAGS = new Set(['meta', 'link']);
 /** JSON that may stand inside a `<script>`. */
 export const scriptJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-/** The route's meta tags, as React Router 8.5.0's `<Meta>` draws them (MIT; see THIRD_PARTY_LICENSES); React hoists each into the head. */
+/** What a head tag stands for, of those a page has one of: its title, a meta tag's name or property, its canonical link. */
+function headKey(element) {
+    const tag = element.tagName.toLowerCase();
+    if (tag === 'title')
+        return 'title';
+    if (tag === 'link')
+        return element.getAttribute('rel') === 'canonical' ? 'canonical' : undefined;
+    if (tag !== 'meta')
+        return undefined;
+    const name = element.getAttribute('name') ?? element.getAttribute('property') ?? element.getAttribute('http-equiv');
+    return name ? `meta:${name}` : undefined;
+}
+/**
+ * The route's meta tags, as React Router 8.5.0's `<Meta>` draws them (MIT; see THIRD_PARTY_LICENSES);
+ * React hoists each into the head.
+ *
+ * The head keeps one tag per name or property, one `<title>` and one canonical link: once the tags
+ * are drawn, any other head tag of the same name it didn't draw goes. A host that rewrites a page's
+ * tags before serving it (Reylo's `/play?q=…`, whose link preview names the query) leaves tags that
+ * hydration doesn't take for its own, since a built page hydrates without its query: without this,
+ * the query's tags were added a second time beside the served ones, and the served ones outlived a
+ * navigation to another page.
+ */
 export function Meta() {
     const { meta } = useRouter();
+    const owned = useRef(new Set());
+    const own = useCallback((element) => {
+        if (!element)
+            return;
+        owned.current.add(element);
+        return () => void owned.current.delete(element);
+    }, []);
+    useLayoutEffect(() => {
+        const keys = new Set([...owned.current].map(headKey).filter(Boolean));
+        for (const element of document.head.querySelectorAll('title, meta, link[rel="canonical"]')) {
+            if (!owned.current.has(element) && keys.has(headKey(element)))
+                element.remove();
+        }
+    }, [meta]);
     return (_jsx(_Fragment, { children: meta.map((descriptor) => {
             if (!descriptor)
                 return null;
@@ -76,22 +112,22 @@ export function Meta() {
                 if (typeof tagName !== 'string' || !META_TAGS.has(tagName))
                     return null;
                 const Tag = tagName;
-                return _jsx(Tag, { ...rest }, JSON.stringify(rest));
+                return _jsx(Tag, { ref: own, ...rest }, JSON.stringify(rest));
             }
             if ('title' in descriptor)
-                return _jsx("title", { children: String(descriptor.title) }, "title");
+                return _jsx("title", { ref: own, children: String(descriptor.title) }, "title");
             const props = { ...descriptor };
             if ('charset' in props) {
                 props.charSet ??= props.charset;
                 delete props.charset;
             }
             if ('charSet' in props && props.charSet != null)
-                return typeof props.charSet === 'string' ? _jsx("meta", { charSet: props.charSet }, "charSet") : null;
+                return typeof props.charSet === 'string' ? _jsx("meta", { ref: own, charSet: props.charSet }, "charSet") : null;
             if ('script:ld+json' in props) {
                 const json = JSON.stringify(props['script:ld+json']);
                 return _jsx("script", { type: "application/ld+json", dangerouslySetInnerHTML: { __html: json.replace(/</g, '\\u003c') } }, `script:ld+json:${json}`);
             }
-            return _jsx("meta", { ...props }, JSON.stringify(props));
+            return _jsx("meta", { ref: own, ...props }, JSON.stringify(props));
         }) }));
 }
 /**

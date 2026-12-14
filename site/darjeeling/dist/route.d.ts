@@ -18,6 +18,7 @@ export declare namespace Route {
         location: Location;
     };
     type MetaDescriptors = MetaDescriptor[];
+    type MetaFunction<L = unknown> = (args: MetaArgs<L>) => MetaDescriptors;
     /** A route's or the root's `links`: the `<link>`s its pages carry in the head. */
     type LinksFunction = () => LinkDescriptor[];
     type ComponentProps<L = unknown> = {

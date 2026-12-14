@@ -9,7 +9,7 @@ export async function loader({ request }) {
     const pathname = new URL(request.url).pathname;
     const name = (base && pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname).replace(/^\/og\/|\.png(?:\.data)?$/g, '');
     const slug = name === 'index' ? '' : name;
-    const page = source.getPage(slug ? [slug] : []);
+    const page = source.getPage(slug ? slug.split('/') : []);
     if (!page)
         throw new Response('Not found', { status: 404 });
     return ogCard({ slug, title: page.data.title ?? '', url: urlOf(site, slug), name: site.name }, site.og);

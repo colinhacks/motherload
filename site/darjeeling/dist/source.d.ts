@@ -8,6 +8,7 @@ export type DocEntry = {
     title?: string;
     description?: string;
     icon?: string;
+    unpublished?: boolean;
 };
 export type Page<Data extends DocEntry = DocEntry> = {
     /** The file, relative to `content/docs`. */

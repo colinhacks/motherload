@@ -11,6 +11,13 @@ import { ErrorResponse, SCROLL_KEY } from "./context.js";
 import { dataPath, matchRoute, stripBase, withBase } from "./match.js";
 const errorOf = (error) => error.message === undefined ? new ErrorResponse(error.status, error.statusText) : Object.assign(new Error(error.message), { toString: () => error.message });
 const newKey = () => Math.random().toString(32).slice(2);
+/** The heading anchor a location points at: its `#fragment`, or `?section=<id>` when a fragment was dropped. */
+function anchorOf(location) {
+    if (location.hash)
+        return location.hash;
+    const section = location.search ? new URLSearchParams(location.search).get('section') : null;
+    return section ? `#${section}` : '';
+}
 export async function start(site) {
     const { routes, base, dev } = site;
     const script = document.getElementById('darjeeling-data');
@@ -80,12 +87,13 @@ export async function start(site) {
         const id = ++pending;
         if (!pop && target.pathname === current.location.pathname) {
             // The same page, whose data is the same whatever the query (`dataPath`): only the fragment or
-            // the query changes. The window goes to a fragment; with none, a new query leaves it where it
-            // is (`useSearchParams`), and the same address again goes to the top.
+            // the query changes. The window goes to a fragment (or `?section=`); with none, a new query
+            // leaves it where it is (`useSearchParams`), and the same address again goes to the top.
             saveScroll();
             key = newKey();
             window.history[replace ? 'replaceState' : 'pushState']({ key }, '', href);
-            show({ ...current, location: target, scroll: target.hash || (target.search === current.location.search ? 'top' : undefined) }, false);
+            const anchor = anchorOf(target);
+            show({ ...current, location: target, scroll: anchor || (target.search === current.location.search ? 'top' : undefined) }, false);
             return;
         }
         const next = await loadPage(target.pathname).catch(() => null);
@@ -103,7 +111,7 @@ export async function start(site) {
             key = newKey();
             window.history[replace ? 'replaceState' : 'pushState']({ key }, '', href);
         }
-        show({ ...next, location: target, scroll: pop ? (positions[key] ?? 0) : target.hash || 'top' }, true);
+        show({ ...next, location: target, scroll: pop ? (positions[key] ?? 0) : anchorOf(target) || 'top' }, true);
     };
     const preload = (to) => {
         const pathname = new URL(to, `http://x${current.location.pathname}`).pathname;
@@ -147,11 +155,20 @@ export async function start(site) {
     function Router() {
         const [page, setPage] = useState(current);
         useLayoutEffect(() => {
-            if (!actual)
+            if (actual) {
+                const location = actual;
+                actual = undefined;
+                // A direct visit carrying `?section=<id>` with no `#fragment` (e.g. from a server redirect
+                // that dropped the fragment) still jumps to the heading once hydrated.
+                const sectionScroll = !location.hash ? anchorOf(location) || undefined : undefined;
+                show({ ...current, location, scroll: sectionScroll }, false);
                 return;
-            const location = actual;
-            actual = undefined;
-            show({ ...current, location, scroll: undefined }, false);
+            }
+            if (!current.location.hash) {
+                const anchor = anchorOf(current.location);
+                if (anchor)
+                    document.getElementById(decodeURIComponent(anchor.slice(1)))?.scrollIntoView();
+            }
         }, []);
         // `current` is what was last asked for, which a pending transition has not drawn yet.
         show = (next, transition) => {
@@ -162,8 +179,25 @@ export async function start(site) {
                 setPage(next);
         };
         const router = useMemo(() => {
-            const { meta, links } = headOf({ root: site.root, module: page.module, params: page.params, loaderData: page.loaderData, error: page.error, location: page.location });
-            return { base, location: page.location, meta, links, assets: state.assets, data, dev, navigate: (to, options) => void navigate(to, options), preload };
+            const head = headOf({ root: site.root, module: page.module, params: page.params, loaderData: page.loaderData, error: page.error, location: page.location });
+            let meta = head.meta;
+            // The section link hydrates before the router takes up the address's query. Keep its card
+            // through both renders, without carrying it into a navigation to another page or section.
+            const preview = state.section;
+            if (preview && page.location.pathname === location.pathname && new URLSearchParams((actual ?? page.location).search).get('section') === preview.id) {
+                const tags = new Map(Object.entries(preview.tags));
+                meta = meta.map((tag) => {
+                    const key = String(tag?.property ?? tag?.name);
+                    const content = tags.get(key);
+                    if (content === undefined)
+                        return tag;
+                    tags.delete(key);
+                    return { ...tag, content };
+                });
+                for (const [key, content] of tags)
+                    meta.push({ [key.startsWith('og:') ? 'property' : 'name']: key, content });
+            }
+            return { base, location: page.location, meta, links: head.links, assets: state.assets, data, dev, navigate: (to, options) => void navigate(to, options), preload };
         }, [page]);
         // Once a page is drawn, the window goes where its navigation asked.
         useLayoutEffect(() => {

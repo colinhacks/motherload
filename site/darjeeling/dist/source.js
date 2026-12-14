@@ -2,6 +2,7 @@
 // Fumadocs 16.15.1's `loader()` gave darjeeling (packages/core/src/source/loader.ts and
 // page-tree/builder.ts, MIT; see THIRD_PARTY_LICENSES), for the pages of `content/docs` with no
 // meta files, which are all a darjeeling site has. Run at build time only, like ./page.server.ts.
+import { showUnpublished } from "./mdx/page-files.js";
 const basename = (file) => file.slice(file.lastIndexOf('/') + 1, file.lastIndexOf('.') > file.lastIndexOf('/') ? file.lastIndexOf('.') : undefined);
 /** A page's slugs, from its file: the folders, then its name but for an `index`, each encoded for a URL. */
 function slugsOf(file) {
@@ -15,7 +16,10 @@ function slugsOf(file) {
 const nameOf = (file) => [...file].map((c, i) => (i === 0 ? c.toLocaleUpperCase() : c === '-' ? ' ' : c)).join('');
 export function createSource(entries) {
     const bySlugs = new Map();
+    const includeUnpublished = showUnpublished();
     for (const data of entries) {
+        if (!includeUnpublished && data.unpublished)
+            continue;
         const path = data.info.path.split(/\/|\\/).filter(Boolean).join('/');
         const slugs = slugsOf(path);
         const key = slugs.join('/');

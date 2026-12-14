@@ -10,5 +10,6 @@ export const frontmatterSchema = z.object({
     description: z.string().optional(),
     icon: z.string().optional(),
     full: z.boolean().optional(),
+    unpublished: z.boolean().optional(),
     _openapi: z.record(z.string(), z.custom()).optional(),
 });

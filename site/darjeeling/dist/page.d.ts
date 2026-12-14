@@ -23,10 +23,10 @@ export type PageData = {
 export type PageFile = Pick<MdxModule, 'default' | 'toc'>;
 /**
  * A page's files, compiled, in the order the page shows them: the page's own file, and for the first
- * page each file of `content/sections/` after it. Each is its own module, so an edit under the dev
- * server compiles one section. The promise is kept, so `use` finds the same one on every render.
+ * page of `docs` each file of `content/sections/` after it. Each is its own module, so an edit under
+ * the dev server compiles one section. The promise is kept, so `use` finds the same one on every render.
  */
-export declare function loadPage(path: string): Promise<PageFile[]>;
+export declare function loadPage(path: string, collection?: string): Promise<PageFile[]>;
 /** A page's meta tags (`siteMeta`), from what its loader gave. */
 export declare function pageMeta({ loaderData }: {
     loaderData?: PageData;
@@ -89,6 +89,8 @@ type ShellProps = ComponentProps<typeof DocsShell>;
 export declare function DocsPage({ data, ...props }: Omit<ShellProps, 'tree' | 'title' | 'toc' | 'github' | 'children'> & {
     /** The route's `loaderData`. */
     data: PageData;
+    /** The collection holding `data.path` (`'docs'` by default). */
+    collection?: string;
     /** The MDX components (`docsMdxComponents` with the site's own). */
     components: MDXComponents;
     /** The title as drawn, in place of the page's own: a hero's. */

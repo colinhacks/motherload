@@ -20,6 +20,7 @@ import vm from 'node:vm';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { frontmatterSchema } from "./collections.js";
+import { commentsPlugin } from "./comments/plugin.js";
 import { router } from "./router/plugin.js";
 import { docsRoutes } from "./routes.js";
 export { frontmatterSchema } from "./collections.js";
@@ -86,7 +87,7 @@ const glob = (dir, eager, name) => `import.meta.glob(${JSON.stringify(`/${dir}/*
  * remark plugin's dependencies) are watched for it too, so an edit to one of them reaches the page in
  * both environments.
  */
-function collections({ mdx, collections: own = {} }) {
+function collections({ mdx, collections: own = {}, comments }) {
     const options = mdx ?? (async (environment) => (await import("./mdx/options.js")).docsMdxOptions(environment));
     const list = [
         { name: 'docs', dir: 'content/docs', schema: frontmatterSchema, mdx: options },
@@ -104,7 +105,7 @@ function collections({ mdx, collections: own = {} }) {
     const compilerFor = (development) => {
         let compiler = compilers.get(development);
         if (!compiler)
-            compilers.set(development, (compiler = import("./mdx/compile.js").then(({ createCompiler }) => createCompiler({ root, development }))));
+            compilers.set(development, (compiler = import("./mdx/compile.js").then(({ createCompiler }) => createCompiler({ root, development, comments: comments !== false }))));
         return compiler;
     };
     const cache = new Map();
@@ -144,7 +145,9 @@ function collections({ mdx, collections: own = {} }) {
         // A page's output also depends on files other than its own (a statement another section
         // defines, captured types): any change Vite sees empties the cache, so the cache only ever
         // shares one compile between the two environments that ask for the same version.
-        watchChange() {
+        watchChange(id) {
+            if (id.split(/[\\/]/).includes('.darjeeling'))
+                return;
             cache.clear();
         },
         transform: {
@@ -316,24 +319,51 @@ function ownCommonJs() {
  */
 const VERCEL_OG = import.meta.resolve('@vercel/og');
 /**
+ * The site's own dependencies, which its server build leaves to Node: each name in its package.json's
+ * `dependencies` and `devDependencies` that is in its own `node_modules` (by that path, as Node looks
+ * it up, not where a link leads), but Darjeeling, whose modules import what only Vite resolves.
+ */
+function siteDependencies(root) {
+    const pkg = readJson(path.join(root, 'package.json'));
+    const names = Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies });
+    return names.filter((name) => !NAMES.includes(name) && existsSync(path.join(root, 'node_modules', name)));
+}
+/** What the server side never bundles: Node loads each (`serverExternals`). */
+const SERVER_EXTERNAL = ['typescript', 'twoslash', '@vercel/og'];
+/**
  * @vercel/og loads its WebAssembly with a `require` Vite's module runner cannot run, so Node loads it,
  * and the server build imports it by its file's address (`VERCEL_OG`), since the build's output lives
  * in the site and Node would look for it there. Twoslash and TypeScript load at build time on the
  * server side, never bundled, and the package itself always is: its pages import the site's own
  * `@/docs.config` and `collections/…`, which only the site's aliases resolve, so neither the dev
  * server's pre-bundling nor Node may load it.
+ *
+ * The server build leaves out those three, `react` and `react-dom`, and the site's own dependencies
+ * (`siteDependencies`), and bundles everything else. Node resolves a package left out of the bundle at
+ * run time from `build/server`, walking up the site's tree, not from where its importer really lives:
+ * - a site's own dependency is in the site's `node_modules`, so Node finds it there, and its files
+ *   beside it (PGlite, which Reylo's `/play` loader runs, reads `pglite.data` and its WebAssembly
+ *   from beside its own module, and failed once bundled into `build/server/assets`);
+ * - Darjeeling's own dependencies are nested under it (nub, pnpm), so Node would miss them, or find a
+ *   parent directory's copy: Pullfrog's docs, in `docs/` under a Next.js app, loaded the app's Radix,
+ *   which loaded the app's React beside the site's, and the prerender died on a null `useState`.
+ *   Bundled, they come from where the build resolved them.
+ * `react` and `react-dom` stay the site's one copy, which `react-dom/static` renders with. Vite takes
+ * each name for its subpaths too (`react-dom/static`, `react/jsx-runtime`).
  */
 function serverExternals() {
     return {
         name: 'darjeeling:server-externals',
-        config: (_, { command }) => ({
+        config: (user, { command }) => ({
             environments: { ssr: { build: { rollupOptions: { output: { paths: { '@vercel/og': VERCEL_OG } } } } } },
             optimizeDeps: { exclude: NAMES, include: command === 'serve' ? ownCommonJs() : [] },
             // The build resolves `use-sync-external-store/shim`, which Base UI imports, to React's
             // own `useSyncExternalStore`, as Fumadocs' MDX plugin had it (Fumadocs MDX 15.3.1, MIT; see
             // THIRD_PARTY_LICENSES).
             resolve: command === 'build' ? { alias: [{ find: /^use-sync-external-store\/shim$/, replacement: 'react' }] } : {},
-            ssr: { external: ['typescript', 'twoslash', '@vercel/og'], noExternal: NAMES.flatMap((name) => [name, new RegExp(`^${name}/`)]) },
+            ssr: command === 'build'
+                ? { noExternal: true, external: [...new Set(['react', 'react-dom', ...SERVER_EXTERNAL, ...siteDependencies(path.resolve(user.root ?? process.cwd()))])] }
+                : { external: SERVER_EXTERNAL, noExternal: NAMES.flatMap((name) => [name, new RegExp(`^${name}/`)]) },
             define: { __DARJEELING_OG__: JSON.stringify(fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? './og.tsx' : './og.js', import.meta.url))) },
         }),
     };
@@ -381,16 +411,17 @@ function oneVite() {
  * Darjeeling's renderer over the site's routes (`docsRoutes()` unless it names its own), and
  * Darjeeling's own for `vite dev`.
  */
-export function darjeeling({ routes, root, appDirectory, buildDirectory, ...options } = {}) {
+export function darjeeling({ routes, root, appDirectory, buildDirectory, comments, ...options } = {}) {
     return [
         oneVite(),
         siteAlias(),
-        collections(options),
+        collections({ ...options, comments }),
         slim(),
         tailwindcss(),
         react(),
         refreshBoundary(),
         serverExternals(),
-        router({ routes: routes ?? docsRoutes(), root, appDirectory, buildDirectory }),
+        ...(comments === false ? [] : [commentsPlugin()]),
+        router({ routes: routes ?? docsRoutes(), root, appDirectory, buildDirectory, comments }),
     ];
 }

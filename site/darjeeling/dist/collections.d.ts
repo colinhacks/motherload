@@ -10,6 +10,7 @@ export declare const frontmatterSchema: z.ZodObject<{
     description: z.ZodOptional<z.ZodString>;
     icon: z.ZodOptional<z.ZodString>;
     full: z.ZodOptional<z.ZodBoolean>;
+    unpublished: z.ZodOptional<z.ZodBoolean>;
     _openapi: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodCustom<unknown, unknown>>>;
 }, z.core.$strip>;
 export type Frontmatter = z.infer<typeof frontmatterSchema>;

@@ -14,6 +14,7 @@ export type CodeBlockProps = Omit<ComponentProps<'figure'>, 'title'> & {
     }) => ReactNode;
     'data-line-numbers'?: boolean;
     'data-line-numbers-start'?: number;
+    'data-full'?: boolean;
 };
 export declare function CodeBlock({ ref, title, keepBackground, icon, Actions, children, className, ...props }: CodeBlockProps): import("react").JSX.Element;
 /** A group of code tabs (remark-code-tab writes one for consecutive blocks with a `tab`). */

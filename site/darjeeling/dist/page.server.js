@@ -5,12 +5,12 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { docs } from 'collections/server';
 import site from '@/docs.config';
-import { drawsCard, pageFiles, pageSlugs } from "./mdx/page-files.js";
+import { drawsCard, pageFileFor, pageFiles, pageSlugs } from "./mdx/page-files.js";
 import { pageMarkdown } from "./mdx/remark-sections.js";
 import { createSource } from "./source.js";
+export { createSource } from "./source.js";
 /** The site's pages (`content/docs`): each page by its slugs, and the page tree. A page's `data` is its entry of the `docs` collection: its frontmatter, `toc`, `structuredData` and `getText`. */
 export const source = createSource(docs.docs);
 /** The site's pages in reading order, by slug (`''` for the first): the config's `pages`, or every page of `content/docs`. */
@@ -23,7 +23,7 @@ export function sitePageSlugs() {
  * types and errors).
  */
 export async function markdownOf(slug, transform = (source) => source) {
-    const files = slug ? [path.resolve('content/docs', `${slug}.mdx`)] : pageFiles();
+    const files = slug ? [pageFileFor(slug)] : pageFiles();
     const sources = await Promise.all(files.map(async (file) => transform(await readFile(file, 'utf8'))));
     return pageMarkdown(sources, { site: site.url, page: slug ? `/${slug}` : '/' });
 }
@@ -58,7 +58,7 @@ export async function ogImage(slug = '') {
     if (existsSync(`public/og/${name}.png`))
         return `${site.url}/og/${name}.png`;
     if (drawsCard(slug)) {
-        const page = source.getPage(slug ? [slug] : []);
+        const page = source.getPage(slug ? slug.split('/') : []);
         return page ? `${site.url}/og/${name}.png?${await ogCardHash(page.data.title ?? '')}` : undefined;
     }
     if (existsSync('public/og/index.png'))
@@ -69,7 +69,7 @@ export async function ogImage(slug = '') {
 }
 /** The alternative text of a page's link preview: for a card Darjeeling draws, the site's name and the page's title; else the site's `ogAlt`. */
 export function ogAltOf(slug = '') {
-    const page = source.getPage(slug ? [slug] : []);
+    const page = source.getPage(slug ? slug.split('/') : []);
     if (!page || !drawsCard(slug))
         return site.ogAlt;
     return `${site.name}: ${page.data.title ?? ''}`;
@@ -80,8 +80,8 @@ export function ogAltOf(slug = '') {
  * which `<DocsPage>` loads itself (`loadPage`).
  */
 export async function pageLoader({ params }) {
-    const slug = params.slug ?? '';
-    const page = source.getPage(slug ? [slug] : []);
+    const slug = (params.slug ?? params['*'] ?? '').replace(/^\/+|\/+$/g, '');
+    const page = source.getPage(slug ? slug.split('/') : []);
     if (!page)
         throw new Response('Not found', { status: 404 });
     return {

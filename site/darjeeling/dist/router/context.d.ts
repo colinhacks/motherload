@@ -57,6 +57,11 @@ export type Assets = {
 };
 /** What the page embeds for the browser to start from (`<script id="darjeeling-data">`). */
 export type PageState = {
+    /** The host's preview for a section link, on this page only. */
+    section?: {
+        id: string;
+        tags: Record<string, string>;
+    };
     route?: string;
     params: Params;
     loaderData?: unknown;
@@ -118,7 +123,17 @@ export declare class ErrorResponse {
 export declare function isRouteErrorResponse(error: unknown): error is ErrorResponse;
 /** JSON that may stand inside a `<script>`. */
 export declare const scriptJson: (value: unknown) => string;
-/** The route's meta tags, as React Router 8.5.0's `<Meta>` draws them (MIT; see THIRD_PARTY_LICENSES); React hoists each into the head. */
+/**
+ * The route's meta tags, as React Router 8.5.0's `<Meta>` draws them (MIT; see THIRD_PARTY_LICENSES);
+ * React hoists each into the head.
+ *
+ * The head keeps one tag per name or property, one `<title>` and one canonical link: once the tags
+ * are drawn, any other head tag of the same name it didn't draw goes. A host that rewrites a page's
+ * tags before serving it (Reylo's `/play?q=…`, whose link preview names the query) leaves tags that
+ * hydration doesn't take for its own, since a built page hydrates without its query: without this,
+ * the query's tags were added a second time beside the served ones, and the served ones outlived a
+ * navigation to another page.
+ */
 export declare function Meta(): import("react").JSX.Element;
 /**
  * The root's and the route's links, then the page's stylesheets. Under the dev server they are the

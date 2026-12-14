@@ -20,9 +20,9 @@ export function Accordions({ type = 'multiple', defaultValue, ref, children, ...
         window.__dkAccordionPending?.clear();
     }, []);
     const open = useCallback((item) => setValue((prev) => (typeof prev === 'string' ? item : prev.includes(item) ? prev : [...prev, item])), []);
-    // As Fumadocs' do: an address whose fragment names an item's heading opens that item.
+    // As Fumadocs' do: an address whose fragment or `?section=` names an item's heading opens that item.
     useEffect(() => {
-        const id = window.location.hash.slice(1);
+        const id = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section') || '';
         const selected = id ? document.getElementById(id) : null;
         const item = selected && rootRef.current?.contains(selected) ? selected.getAttribute('data-accordion-value') : null;
         if (item)
@@ -92,7 +92,9 @@ function CopyLink({ id }) {
     useEffect(() => () => window.clearTimeout(timer.current), []);
     const onClick = () => {
         const url = new URL(window.location.href);
+        url.searchParams.set('section', id);
         url.hash = id;
+        history.replaceState(null, '', url);
         void navigator.clipboard.writeText(url.toString()).then(() => {
             window.clearTimeout(timer.current);
             setChecked(true);

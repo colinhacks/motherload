@@ -21,17 +21,18 @@ const sections = Object.entries(collections.sections?.raw ?? {})
 const loaded = new Map();
 /**
  * A page's files, compiled, in the order the page shows them: the page's own file, and for the first
- * page each file of `content/sections/` after it. Each is its own module, so an edit under the dev
- * server compiles one section. The promise is kept, so `use` finds the same one on every render.
+ * page of `docs` each file of `content/sections/` after it. Each is its own module, so an edit under
+ * the dev server compiles one section. The promise is kept, so `use` finds the same one on every render.
  */
-export function loadPage(path) {
-    let files = loaded.get(path);
+export function loadPage(path, collection = 'docs') {
+    const key = `${collection}:${path}`;
+    let files = loaded.get(key);
     if (!files) {
-        const own = collections.docs.raw[`./${path}`];
+        const own = collections[collection]?.raw[`./${path}`];
         if (!own)
-            throw new Error(`content/docs/${path} is not a page`);
-        files = Promise.all([own(), ...(path === 'index.mdx' ? sections.map((load) => load()) : [])]);
-        loaded.set(path, files);
+            throw new Error(`collection "${collection}" has no page at ${path}`);
+        files = Promise.all([own(), ...(collection === 'docs' && path === 'index.mdx' ? sections.map((load) => load()) : [])]);
+        loaded.set(key, files);
     }
     return files;
 }
@@ -76,8 +77,8 @@ export function pageList(data) {
 export function DocsPage({ data, ...props }) {
     return useMemo(() => _jsx(PageContent, { data: data, ...props }), [data]);
 }
-function PageContent({ data, components, title, before, footer, ...props }) {
-    const files = use(loadPage(data.path));
-    const json = data.slug ? undefined : structuredData(site, data.description);
+function PageContent({ data, collection = 'docs', components, title, before, footer, ...props }) {
+    const files = use(loadPage(data.path, collection));
+    const json = collection === 'docs' && !data.slug ? structuredData(site, data.description) : undefined;
     return (_jsx(DocsShell, { ...props, tree: data.tree, title: title ?? data.title, toc: files.flatMap((file) => file.toc).filter((item) => item.depth <= 3), github: site.repo, before: _jsxs(_Fragment, { children: [json ? _jsx("script", { type: "application/ld+json", dangerouslySetInnerHTML: { __html: json } }) : null, before] }), footer: footer ?? site.footer, children: files.map((file, i) => (_jsx(file.default, { components: components }, i))) }));
 }

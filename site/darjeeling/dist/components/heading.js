@@ -7,17 +7,24 @@ const linkIcon = (_jsxs("svg", { ...ICON, children: [_jsx("path", { d: "M10 13a5
 /** A button that copies `text()` to the clipboard and shows a check for a moment. */
 function CopyButton({ className, label, icon, text }) {
     const [copied, setCopied] = useState(false);
-    const copy = () => void navigator.clipboard.writeText(text()).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    });
+    const copy = () => {
+        const value = text();
+        void navigator.clipboard
+            ?.writeText(value)
+            .then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        })
+            .catch(() => { });
+    };
     return (_jsx("button", { type: "button", className: `${className} not-prose`, "aria-label": label, title: label, onClick: copy, children: copied ? _jsx(CheckIcon, {}) : icon }));
 }
 /**
  * A section heading. A link icon sits in the margin to its left, in a light gray, shown while the
  * heading is hovered or the icon has keyboard focus, and always on a device without hover (a
- * phone): clicking it copies the section's URL and puts its anchor in the address bar. An h2 and an h3
- * also carry, at the right end of the line, a button that copies the section as Markdown
+ * phone): clicking it copies the section's URL (`?section=<id>#<id>`, keeping the section visible
+ * to servers for future redirects and per-section previews) and updates the address bar. An h2 and
+ * an h3 also carry, at the right end of the line, a button that copies the section as Markdown
  * (`remarkSections` in ../mdx/remark-sections.ts), to paste into an agent. The heading text is
  * plain text, not a link, so it carries none of the link underline.
  */
@@ -26,6 +33,7 @@ export function Heading({ as: As, id, children, className, 'data-section': secti
         return _jsx(As, { className: className, ...props, children: children });
     const url = () => {
         const url = new URL(window.location.href);
+        url.searchParams.set('section', id);
         url.hash = id;
         history.replaceState(null, '', url);
         return url.href;

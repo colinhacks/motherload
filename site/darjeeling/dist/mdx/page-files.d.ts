@@ -1,5 +1,18 @@
-/** Every page of `content/docs` by slug, `''` for `index.mdx`: the first page first, the rest by name. */
-export declare function pageSlugs(root?: string): string[];
+/**
+ * Whether pages marked `unpublished: true` in their frontmatter stay visible: always in dev, and
+ * in a production build only when `SITE_SHOW_UNPUBLISHED=1` or `DARJEELING_SHOW_UNPUBLISHED=1`.
+ */
+export declare function showUnpublished(): boolean;
+/** Whether a Markdown/MDX file's YAML frontmatter carries `unpublished: true`. */
+export declare function isUnpublishedFile(filePath: string): boolean;
+/**
+ * Every page of `content/docs` (or `dir`) by slug, `''` for `index.mdx`: the first page first, the
+ * rest by slug. Walks nested folders (`runtime/index.mdx` -> `runtime`, `runtime/ts.mdx` ->
+ * `runtime/ts`) and skips pages marked `unpublished: true` in production builds.
+ */
+export declare function pageSlugs(root?: string, dir?: string): string[];
+/** The file backing `slug` under `dir` (`content/docs` by default): `<slug>.mdx`, `<slug>/index.mdx`, or `.md`. */
+export declare function pageFileFor(slug: string, root?: string, dir?: string): string;
 /**
  * The first page's files, in the order the page shows them: `content/docs/index.mdx`, then each file
  * of `content/sections/`, one per h2 section, by name, so that an edit compiles one section.
