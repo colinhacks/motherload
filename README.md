@@ -22,11 +22,11 @@ It's powered by TypeScript's [_content mappers_](https://github.com/microsoft/ty
 
 Motherload needs:
 
-- **A TypeScript 7.1 nightly from 2026-11-12 or later**, the first builds that read Motherload's extensions from its package.
+- **TypeScript 7.1 or later.**
 - **Node 24 or later, Bun or nub.**
 
 ```sh
-npm install -D motherload typescript@next
+npm install -D motherload typescript
 ```
 
 An app that runs under the preload, not as a bundle, loads its data files at run time, so it installs Motherload as a dependency: `npm install motherload`.

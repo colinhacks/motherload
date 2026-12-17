@@ -117,6 +117,14 @@ test("control: without the preload, plain Node cannot import the examples' data 
   assert.match(out, /ERR_UNKNOWN_FILE_EXTENSION/);
 });
 
+test("every example pins the same TypeScript as the repository", () => {
+  const typescript = JSON.parse(readFileSync(`${ROOT}package.json`, "utf8")).devDependencies.typescript;
+  for (const name of Object.keys(EXAMPLES)) {
+    const pkg = JSON.parse(readFileSync(`${ROOT}examples/${name}/package.json`, "utf8"));
+    assert.equal(pkg.devDependencies.typescript, typescript, `examples/${name}/package.json`);
+  }
+});
+
 test("every example imports the same data files and site.ts as examples/node", () => {
   for (const name of Object.keys(EXAMPLES).filter((n) => n !== "node")) {
     for (const file of ["config.toml", "users.csv", "post.md", "site.ts", ".vscode/settings.json", ".zed/settings.json"]) {

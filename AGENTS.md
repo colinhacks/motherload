@@ -38,7 +38,7 @@ Prefer `nub` over `node`, `bun`, `npm`, `npx`, `pnpm` and `yarn`: run files with
 - Running `nub run test` runs `tests/**/*.test.ts` with `node --test`; the tests of `lab/nextjs`, `lab/jest` and each `examples/<name>` are skipped until `nub install` has run in each, which CI does, and `examples/bun`'s where Bun is not installed.
 - Running `nub run dev` in `site/` serves the docs site on port 3312; `nub run build` there fails when a page example stops type-checking.
 - Setting `TS_CONTENT_MAPPER_DEBUG=1` on `nubx tsc -p lab/basic/tsconfig.json --noEmit --runExternalCode` prints the JSON-RPC traffic.
-- The nub installer refuses a package version younger than 24 hours (`minimumReleaseAge`); the TypeScript nightly is pinned to one that passed it. Do not bypass the gate.
+- The nub installer refuses a package version younger than 24 hours (`minimumReleaseAge`). Do not bypass the gate. Keep the examples' TypeScript pins in sync with the root manifest, which also supplies the compiler for `check-dist`.
 
 ## Git
 

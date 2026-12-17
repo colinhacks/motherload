@@ -45,10 +45,10 @@ test("an entry's own extensions take the place of the manifest's", () => {
   }
 });
 
-test("control: without --runExternalCode the imports do not resolve", () => {
+test("control: without --runExternalCode TypeScript rejects the mapper configuration", () => {
   const { status, out } = run(TSC, ["-p", "lab/basic/tsconfig.json", "--noEmit"]);
   assert.equal(status, 2);
-  assert.match(out, /TS2307: Cannot find module '\.\/config\.toml'/);
+  assert.match(out.trim(), /^lab\/basic\/tsconfig\.json\(\d+,\d+\): error TS18068: .*--runExternalCode.*$/);
 });
 
 test("a broken file is a diagnostic at its place in the file", () => {

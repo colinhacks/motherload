@@ -16,7 +16,7 @@ The same scripts run with `bun run <script>`.
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a dependency, not a development dependency: the preload turns each data file into a module when the script runs. The development dependencies are `typescript`, a 7.1 nightly, and Bun's types, `@types/bun`. The `start` script is `bun main.ts`, `test` is `bun test`, `build` is `bun build.ts` and `start:dist` is `bun dist/main.js`, and `typecheck` runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
+- In `package.json`, `motherload` is a dependency, not a development dependency: the preload turns each data file into a module when the script runs. The development dependencies are `typescript` (7.1) and Bun's types, `@types/bun`. The `start` script is `bun main.ts`, `test` is `bun test`, `build` is `bun build.ts` and `start:dist` is `bun dist/main.js`, and `typecheck` runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
 - The `bunfig.toml` file sets `preload = ["motherload/register"]`, which Bun loads before the script, so `bun main.ts` imports data files with no flag; and the same line under `[test]`, because `bun test` reads its own preload and not the top-level one.
 - The `build.ts` file runs `Bun.build` with `plugins: [motherload()]` from `motherload/esbuild`, which builds each data file into the bundle as its value: `dist/main.js` imports nothing and runs without the preload.
 - In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads, and `types: ["bun"]` loads Bun's types, which TypeScript 7 loads only when named. The `allowImportingTsExtensions` option lets `main.ts` import `./site.ts` by its own name, as Bun runs it.
@@ -25,7 +25,7 @@ The same scripts run with `bun run <script>`.
 
 ## In your own project
 
-- Run `bun add motherload` and `bun add -d typescript@next @types/bun` instead of the `link:` dependency on `../..`.
+- Run `bun add motherload` and `bun add -d typescript @types/bun` instead of the `link:` dependency on `../..`.
 - Nothing else here exists only because Motherload is linked from this repository.
 
 ## Notes

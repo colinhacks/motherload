@@ -1,6 +1,6 @@
 {
   "name": "motherload",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Import data files (.toml, .yaml, .jsonc, .json5, .env, .csv, .tsv, .txt, .md) as typed modules. TypeScript 7.1 content mappers.",
   "license": "MIT",
@@ -73,7 +73,7 @@
     "motherload": "link:.",
     "rolldown": "^1.2.0",
     "rollup": "^4.64.0",
-    "typescript": "7.1.0-dev.20261118.1",
+    "typescript": "7.1.2",
     "universal-toml": "link:lab/universal/plugin",
     "universal-toml-2": "link:lab/universal/plugin",
     "unplugin": "^3.4.0",

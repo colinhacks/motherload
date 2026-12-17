@@ -1,12 +1,12 @@
 // Checks the packages scripts/build.ts wrote to dist/ as a project installs them: each packed into
 // a tarball, installed from the tarballs into a project outside the repository (so nothing
-// resolves to the repository's own links), then type-checked through the installed mappers, run
+// resolves Motherload through the repository's own links), then type-checked through the installed mappers, run
 // under the installed preloads, bundled with the installed esbuild plugins, webpack loader and Vite
 // plugin, and tested with the installed Jest transformer.
 // Five projects: a copy of lab/basic on `motherload`, which also type-checks a broken file, a copy
 // of lab/packages on two format packages alone, and copies of lab/bundlers (webpack, Rspack, Vite,
 // Rollup and Rolldown), lab/nextjs (Next.js with Turbopack and with webpack) and lab/jest (Jest and
-// Vitest) on `motherload`. Needs the npm registry for TypeScript, the bundlers, Next.js, Jest and
+// Vitest) on `motherload`. Needs the npm registry for the bundlers, Next.js, Jest and
 // the parsers. Run `nub run build` first.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,6 +15,8 @@ import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
 const root = join(import.meta.dirname, "..");
+// Reuse the compiler from the frozen install. Only the compiler is linked, never a Motherload package.
+const typescript = `link:${join(root, "node_modules/typescript")}`;
 const dist = join(root, "dist");
 const work = mkdtempSync(join(tmpdir(), "motherload-check-dist-"));
 const tarballs = join(work, "tarballs");
@@ -53,7 +55,7 @@ function project(lab: string, dependencies: string[], commands: [string, string[
     private: true,
     type: "module",
     dependencies: Object.fromEntries(dependencies.map((name) => [name, tarball(name === "motherload" ? name : name.slice("@motherload/".length))])),
-    devDependencies: { typescript: "7.1.0-dev.20261118.1", "@types/node": "^26.6.1", esbuild: "^0.28.2", ...labDependencies(lab), ...extra },
+    devDependencies: { typescript, "@types/node": "^26.6.1", esbuild: "^0.28.2", ...labDependencies(lab), ...extra },
     overrides,
   };
   writeFileSync(join(dir, "package.json"), JSON.stringify(pkg, null, 2) + "\n");

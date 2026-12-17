@@ -21,7 +21,7 @@ node main.mjs       # the same line
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency, with `esbuild`, `typescript`, a 7.1 nightly, and `@types/node`: the plugin builds each data file into the bundle as its value, so the bundle loads no Motherload when it runs.
+- In `package.json`, `motherload` is a development dependency, with `esbuild`, `typescript` (7.1) and `@types/node`: the plugin builds each data file into the bundle as its value, so the bundle loads no Motherload when it runs.
 - In `build.mjs`, `plugins: [motherload()]` from `motherload/esbuild` turns each data file into a module at build time. The build runs through `esbuild.build`, since esbuild runs plugins in `.build()` only and `.buildSync()` throws, with `platform: "node"` and `format: "esm"` for an ES module that Node runs.
 - In the `package.json` scripts, `typecheck` is `tsc --noEmit --runExternalCode`, which runs the content mapper. The `build` script runs that type check before `node build.mjs`, because esbuild strips types without checking them. The `dev` and `test` scripts run the sources under `--import motherload/register`, so development needs no build, and `start` runs the bundle with no preload.
 - In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The `allowImportingTsExtensions` option lets `main.ts` import `./site.ts` by its own name, as Node runs it under `dev`.
@@ -30,7 +30,7 @@ node main.mjs       # the same line
 
 ## In your own project
 
-- Run `npm install -D motherload esbuild typescript@next @types/node` instead of the `link:` dependency on `../..`.
+- Run `npm install -D motherload esbuild typescript @types/node` instead of the `link:` dependency on `../..`.
 - Nothing else here exists only because Motherload is linked from this repository.
 
 ## Notes

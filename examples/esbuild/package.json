@@ -13,6 +13,6 @@
     "@types/node": "26.6.5",
     "esbuild": "0.28.2",
     "motherload": "link:../..",
-    "typescript": "7.1.0-dev.20261118.1"
+    "typescript": "7.1.2"
   }
 }

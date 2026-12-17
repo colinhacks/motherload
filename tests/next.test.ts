@@ -92,7 +92,7 @@ test("the type check runs the content mapper after the project's own hook, and f
     },
   });
 
-  // Without --runExternalCode, the .toml import would be an error: TS2307.
+  // Without --runExternalCode, TypeScript rejects the mapper configuration.
   const good = app(`import config from "./config.toml";\nexport const port: 8080 = config.port;\n`);
   await hook({ projectDir: good, distDir: join(good, ".next") });
   assert.deepEqual(order, ["project"]);

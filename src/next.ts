@@ -5,7 +5,7 @@
 // Since 16.3, `next build` type-checks with the project's own `tsc` (`experimental.useTypeScriptCli`,
 // on by default), which TypeScript 7 is, but with arguments of its own and no `--runExternalCode`
 // among them, and TypeScript takes that flag from the command line alone. So its check never runs
-// the mapper and fails on every data import (TS2307, and TS18068 on tsconfig.json). The wrapper
+// the mapper and TypeScript rejects the tsconfig's contentMappers (TS18068). The wrapper
 // turns that check off and runs the same one with the flag in `compiler.runAfterProductionCompile`,
 // which runs under Turbopack and webpack alike, after the compile and before Next's own type check
 // and the prerender (DESIGN.md, The webpack loader). Reylo's `withReylo` does the same: wrapped in

@@ -11,7 +11,7 @@ Set up Motherload in this project. Motherload lets TypeScript import data files 
 
 Each setup has a complete, working example project to copy, whose README's "How Motherload is wired in" lists every line Motherload needs. Install from npm, since the examples link the repository: https://github.com/colinhacks/motherload/tree/main/examples
 
-1. Check the requirements and install Motherload and TypeScript 7.1 (currently a nightly, typescript@next), Motherload as a devDependency in a bundled app and as a dependency in one that runs under the preload: https://motherload.dev/#install
+1. Check the requirements and install Motherload and TypeScript 7.1, Motherload as a devDependency in a bundled app and as a dependency in one that runs under the preload: https://motherload.dev/#install
 2. Add Motherload to tsconfig.json as a content mapper, "contentMappers": [{ "package": "motherload" }], and add a typecheck script that runs tsc --noEmit --runExternalCode (after next typegen on Next.js): https://motherload.dev/#typescript
 3. Make data-file imports load wherever the project runs code, with Node's --import or the plugin for its runtime, bundler or framework: https://motherload.dev/#plugins
    The example for that setup shows it end to end (node, nub, bun, vite, nextjs, esbuild, webpack, rspack, jest or cloudflare-workers): https://github.com/colinhacks/motherload/tree/main/examples/<name>
@@ -29,18 +29,18 @@ Install Motherload, then add it to TypeScript and to each tool that loads your c
 
 You'll need:
 
-- **TypeScript 7.1 (currently a nightly).** A nightly from 2026-11-12 or later, the first builds that read Motherload's extensions from its package.
+- **TypeScript 7.1 or later.**
 - **Node 24 or later.**
 
 ```sh
-npm install -D motherload typescript@next
+npm install -D motherload typescript
 ```
 
 If your app runs under the preload, not as a bundle, Motherload loads your data files at run time, so install it as a dependency:
 
 ```sh
 npm install motherload
-npm install -D typescript@next
+npm install -D typescript
 ```
 
 ### TypeScript
