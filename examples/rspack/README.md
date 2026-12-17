@@ -1,6 +1,6 @@
 # Motherload with Rspack
 
-A script that imports a TOML file, a CSV file and a Markdown file as typed modules, bundled by Rspack 2 through Motherload's webpack loader into one ES module, `dist/main.mjs`, that runs with plain Node and no Motherload installed ([Rspack](https://motherload.dev/#setup-rspack)).
+A script that imports TOML, CSV, and Markdown files as typed modules and bundles them with Rspack 2 using `motherload/webpack`. The output `dist/main.mjs` runs in plain Node with no Motherload installed ([Rspack setup](https://motherload.dev/#setup-rspack)).
 
 ## Run it
 
@@ -11,17 +11,18 @@ nub run start       # node dist/main.mjs: {"title":"Motherload example","port":8
 nub run dev         # the sources under the preload, run again on every change to a .ts or data file
 ```
 
-The bundle holds each file's parsed values and imports nothing, so `dist/main.mjs` prints the same line when copied alone into an empty directory and run there with `node`.
+The bundle embeds the parsed values and imports nothing, so `dist/main.mjs` prints the same output when copied into an empty directory and run with `node`.
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency: the loader runs at build time, and the bundle carries the values. The packages `typescript` (7.1), `@rspack/core`, `@rspack/cli` and `@types/node` are development dependencies too. The `build` script is `rspack build`, and `start` runs the bundle with `node` and no preload. The `dev` script runs the sources with `node --watch --import motherload/register main.ts`, where the preload turns each data file into a module as Node loads it. The `typecheck` script runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
-- In `rspack.config.mjs`, the rule `{ test: /\.(toml|csv|md)$/, use: "motherload/webpack" }` turns each data file into a module holding its parsed value: Rspack takes webpack's loaders. The rest is Rspack's own setup for Node: `target: "node24"`, `output.module` for an ES module, and `builtin:swc-loader`, Rspack's own SWC, for TypeScript.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The option `allowImportingTsExtensions` lets `main.ts` import `./site.ts` by its own name, as Node runs it in `dev`.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `main.ts` prints them, with a `@ts-expect-error` on a key `config.toml` does not have.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload`, TypeScript 7.1, `@rspack/core`, `@rspack/cli`, and `@types/node` packages are all dev dependencies. Data files are compiled at build time.
+- **Scripts (`package.json`):** The `build` script runs `rspack build`, and `start` runs the bundle with plain `node`. The `dev` script uses `node --watch --import motherload/register main.ts` to run source files directly, and `typecheck` runs `tsc --noEmit --runExternalCode`.
+- **Loader config (`rspack.config.mjs`):** Uses `{ test: /\.(toml|csv|md)$/, use: "motherload/webpack" }`, since Rspack supports webpack loaders directly. The remaining options configure Rspack for Node ESM (`target: "node24"`, `output.module`, and `builtin:swc-loader` for TypeScript).
+- **TypeScript (`tsconfig.json`):** Adds `motherload` to `contentMappers` and enables `allowImportingTsExtensions` for `./site.ts` during `dev`.
+- **App:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The entrypoint `main.ts` prints the parsed values and includes a `@ts-expect-error` on a missing TOML key.
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install -D motherload typescript @rspack/core @rspack/cli @types/node` instead of the `link:` dependency on `../..`.
-- Nothing else here exists only because Motherload is linked from this repository.
+- Install from npm instead of using the `link:../..` dependency: `npm install -D motherload typescript @rspack/core @rspack/cli @types/node`.
+- Nothing else in this example is specific to this repository.

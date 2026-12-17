@@ -1,6 +1,6 @@
 # Motherload with Cloudflare Workers
 
-A Cloudflare Worker whose `fetch` handler answers with values from a TOML file, a CSV file and a Markdown file, imported as typed modules. Vite builds it, with the Cloudflare Vite plugin and `motherload/vite`, and serves it in workerd, the Workers runtime; the tests run inside workerd too, through Cloudflare's Vitest plugin ([Cloudflare Workers](https://motherload.dev/#setup-cloudflare-workers)). Everything here runs locally, with no Cloudflare account.
+A Cloudflare Worker that responds with values imported from TOML, CSV, and Markdown files as typed modules. Vite builds and previews it inside `workerd` using `motherload/vite` alongside Cloudflare's Vite and Vitest plugins ([Cloudflare setup](https://motherload.dev/#setup-cloudflare-workers)). Everything runs locally with no Cloudflare account.
 
 ## Run it
 
@@ -20,24 +20,24 @@ $ curl localhost:5173
 {"title":"Motherload example","port":8080,"users":["Ada Lovelace","Hopper, Grace"],"post":"Hello, Motherload"}
 ```
 
-The built `dist/motherload_example/index.js` holds the three files' values as plain objects and imports nothing.
+The built `dist/motherload_example/index.js` embeds the three files as plain objects with no external imports.
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency: the plugin builds each data file into a module at build time, and the Worker's bundle carries the values alone. TypeScript 7.1, Vite, the Cloudflare Vite and Vitest plugins, `@cloudflare/workers-types`, `@types/node` (for the config files) and wrangler are development dependencies too. The `typecheck` script is `tsc --noEmit --runExternalCode`, the flag that lets `tsc` run the content mapper, and `build` runs it before `vite build`, which strips types without checking them.
-- In `vite.config.ts`, `motherload()` sits beside `cloudflare()` and turns each data import into a module, in the dev server, the build and the preview.
-- In `vitest.config.ts`, `motherload()` sits beside `cloudflareTest()`, which runs the tests inside workerd with the Worker of `wrangler.jsonc`.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The `types` are Workers' (`@cloudflare/workers-types`), the Vitest plugin's (`cloudflare:test`) and Node's. The option `allowImportingTsExtensions` exists only because Motherload is linked from this repository (below).
-- In `wrangler.jsonc`, the Worker sets no `compatibility_flags`: the data files' modules use no Node API, so the Worker needs no `nodejs_compat`.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `src/worker.ts` answers every request with it as JSON, and `test/site.test.ts` checks it, directly and through the Worker's `fetch`, with a `@ts-expect-error` on a key `config.toml` does not have. The file `src/env.d.ts` declares the Worker's module, the type of `exports` in the tests.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload`, TypeScript 7.1, Vite, Cloudflare Vite and Vitest plugins, `@cloudflare/workers-types`, `@types/node`, and `wrangler` packages are all dev dependencies. Data files are compiled at build time.
+- **Scripts (`package.json`):** The `typecheck` script runs `tsc --noEmit --runExternalCode`, and `build` runs it before `vite build` because Vite strips types without checking them.
+- **Vite and Vitest (`vite.config.ts`, `vitest.config.ts`):** Registers `motherload()` beside `cloudflare()` in Vite and beside `cloudflareTest()` in Vitest so tests run inside `workerd` with `wrangler.jsonc`.
+- **TypeScript (`tsconfig.json`):** Lists `motherload` in `contentMappers` and configures `types` for Workers (`@cloudflare/workers-types`), Vitest (`cloudflare:test`), and Node. The `allowImportingTsExtensions` option is only needed for this repository's local link (see below).
+- **Wrangler (`wrangler.jsonc`):** Needs no `compatibility_flags` or `nodejs_compat`, because Motherload's compiled modules use no Node APIs.
+- **Worker and tests:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The handler in `src/worker.ts` returns the data as JSON, `test/site.test.ts` tests it directly and via `fetch` (with a `@ts-expect-error` on a missing TOML key), and `src/env.d.ts` types the Worker module for tests.
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install -D motherload typescript vite @cloudflare/vite-plugin @cloudflare/vitest-plugin @cloudflare/workers-types @types/node vitest wrangler` instead of the `link:` dependency on `../..`.
-- Drop `allowImportingTsExtensions` from `tsconfig.json`. The `link:` dependency is Motherload's TypeScript source, whose files import each other by their `.ts` names, and the type check reaches it through `vite.config.ts`; the published package is compiled.
+- Install from npm instead of using the `link:../..` dependency: `npm install -D motherload typescript vite @cloudflare/vite-plugin @cloudflare/vitest-plugin @cloudflare/workers-types @types/node vitest wrangler`.
+- Remove `allowImportingTsExtensions` from `tsconfig.json`. It is only needed here because the local `link:` dependency points at Motherload's TypeScript source files rather than the compiled npm package.
 
 ## Notes
 
-- **Wrangler's own bundler.** Run `wrangler deploy` after `vite build`, which writes `.wrangler/deploy/config.json` pointing wrangler at the built Worker. Wrangler bundling `src/worker.ts` itself, as `wrangler deploy -c wrangler.jsonc` and `wrangler dev -c wrangler.jsonc` do, takes no Vite plugin and fails with `No loader is configured for ".toml" files`.
-- **Without the plugin,** `vite build` fails with a parse error in `users.csv`, and the tests with `ReferenceError: server is not defined` at `config.toml`'s `[server]`.
+- **Wrangler's built-in bundler:** Run `wrangler deploy` after `vite build`, which writes `.wrangler/deploy/config.json` pointing Wrangler at the built Worker. Running `wrangler dev -c wrangler.jsonc` or `wrangler deploy -c wrangler.jsonc` directly bypasses Vite plugins and fails with `No loader is configured for ".toml" files`.
+- **Without the plugin:** Running `vite build` fails with a parse error in `users.csv`, and Vitest fails with `ReferenceError: server is not defined` on `config.toml`.

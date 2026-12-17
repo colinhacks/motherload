@@ -7,36 +7,35 @@ title: "Setup"
 <AgentPrompt>
 
 ```text
-Set up Motherload in this project. Motherload lets TypeScript import data files as typed modules (.toml, .yaml, .jsonc, .json5, .env, .csv, .tsv, .txt and .md). Its docs are one page, https://motherload.dev, also served as Markdown at https://motherload.dev/llms.txt, and each step below links its section.
+Set up Motherload in this project. Motherload lets TypeScript import data files (.toml, .yaml, .jsonc, .json5, .env, .csv, .tsv, .txt, and .md) as typed modules. The full docs live on one page at https://motherload.dev (Markdown at https://motherload.dev/llms.txt).
 
-Each setup has a complete, working example project to copy, whose README's "How Motherload is wired in" lists every line Motherload needs. Install from npm, since the examples link the repository: https://github.com/colinhacks/motherload/tree/main/examples
+Each setup has a complete working example to copy, with a "How Motherload is wired in" checklist in its README. Install packages from npm rather than copying the repository's local link dependencies: https://github.com/colinhacks/motherload/tree/main/examples
 
-1. Check the requirements and install Motherload and TypeScript 7.1, Motherload as a devDependency in a bundled app and as a dependency in one that runs under the preload: https://motherload.dev/#install
-2. Add Motherload to tsconfig.json as a content mapper, "contentMappers": [{ "package": "motherload" }], and add a typecheck script that runs tsc --noEmit --runExternalCode (after next typegen on Next.js): https://motherload.dev/#typescript
-3. Make data-file imports load wherever the project runs code, with Node's --import or the plugin for its runtime, bundler or framework: https://motherload.dev/#plugins
-   The example for that setup shows it end to end (node, nub, bun, vite, nextjs, esbuild, webpack, rspack, jest or cloudflare-workers): https://github.com/colinhacks/motherload/tree/main/examples/<name>
-   If the project runs on anything else, Motherload has no plugin for it yet: say so, and do not write one.
-4. Set up the editor the project uses, or VS Code's settings when nothing in the project names an editor: https://motherload.dev/#editors
-5. Import a data file and use its values. What each format's module holds: https://motherload.dev/#loaders
-6. Run the typecheck script. Invalid data in a file is a type error at its line and column: https://motherload.dev/#errors
+1. Check the requirements and install Motherload and TypeScript 7.1. Use a devDependency for bundled apps, or a regular dependency for apps that load files at runtime with the preload: https://motherload.dev/#install
+2. Add "contentMappers": [{ "package": "motherload" }] to tsconfig.json and add a typecheck script running tsc --noEmit --runExternalCode (after next typegen on Next.js): https://motherload.dev/#typescript
+3. Wire Motherload into the project's runtime, bundler, or test runner: https://motherload.dev/#plugins
+   See the matching example (node, nub, bun, vite, nextjs, esbuild, webpack, rspack, jest, or cloudflare-workers): https://github.com/colinhacks/motherload/tree/main/examples/<name>
+   If the project uses an unsupported runtime or bundler, say so and do not write a custom plugin.
+4. Configure the editor used by the project (default to VS Code settings if none is specified): https://motherload.dev/#editors
+5. Import a data file and use its typed export. Format details: https://motherload.dev/#loaders
+6. Run the typecheck script. Invalid data produces a type error at the exact line and column: https://motherload.dev/#errors
 ```
 
 </AgentPrompt>
 
-Install Motherload, then add it to TypeScript and to each tool that loads your code.
+Install Motherload, enable it in TypeScript, and wire it into your runtime or bundler.
 
 ### Install
 
-You'll need:
+Motherload requires **TypeScript 7.1+** and **Node 24+** (or Bun).
 
-- **TypeScript 7.1 or later.**
-- **Node 24 or later.**
+For bundled apps (Vite, Next.js, esbuild, webpack, Rspack, or Cloudflare Workers), install `motherload` as a dev dependency:
 
 ```sh
 npm install -D motherload typescript
 ```
 
-If your app runs under the preload, not as a bundle, Motherload loads your data files at run time, so install it as a dependency:
+If your app loads data files at runtime with the preload (Node, Bun, or Nub), install `motherload` as a regular dependency:
 
 ```sh
 npm install motherload
@@ -54,7 +53,7 @@ Add Motherload to `tsconfig.json`:
 }
 ```
 
-Then type-check with `--runExternalCode`, which lets `tsc` run content mappers:
+Pass `--runExternalCode` to `tsc` so it runs content mappers:
 
 ```jsonc title="package.json"
 {
@@ -64,7 +63,7 @@ Then type-check with `--runExternalCode`, which lets `tsc` run content mappers:
 }
 ```
 
-Motherload claims every format it reads. To claim only some, list their extensions:
+By default, Motherload handles all supported formats. Pass `extensions` to opt into specific ones:
 
 ```jsonc title="tsconfig.json"
 {
@@ -76,12 +75,12 @@ Motherload claims every format it reads. To claim only some, list their extensio
 
 ### Plugins
 
-Install the plugin for your runtime or framework of choice:
+Register Motherload in your runtime, bundler, or test runner:
 
 <Tabs items={["Node", "Bun", "Nub", "Vite", "Next.js", "esbuild", "webpack", "Rspack", "Cloudflare", "Jest"]}>
 <Tab value="Node" id="setup-node">
 
-Load Motherload's preload with `--import`:
+Register the preload with `--import`:
 
 ```sh
 node --import motherload/register main.ts
@@ -90,7 +89,7 @@ node --import motherload/register main.ts
 </Tab>
 <Tab value="Bun" id="setup-bun">
 
-Add the preload to `bunfig.toml`, and under `[test]` for `bun test`:
+Add the preload to `bunfig.toml` (include `[test]` for `bun test`):
 
 ```toml title="bunfig.toml"
 preload = ["motherload/register"]
@@ -126,6 +125,8 @@ Add the preload to `nub.jsonc`:
 </Tab>
 <Tab value="Vite" id="setup-vite">
 
+Add the Vite plugin to `vite.config.ts`:
+
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
 import motherload from "motherload/vite";
@@ -135,7 +136,7 @@ export default defineConfig({
 });
 ```
 
-For Vitest, this plugin is all you need. Rollup and Rolldown take it too:
+Vitest picks up this plugin automatically. Rollup and Rolldown use the same export:
 
 ```js title="rollup.config.mjs"
 import motherload from "motherload/vite";
@@ -149,7 +150,7 @@ export default {
 </Tab>
 <Tab value="Next.js" id="setup-nextjs">
 
-Wrap your Next.js config with `withMotherload`:
+Wrap your Next.js config with `withMotherload()`:
 
 ```ts title="next.config.ts"
 import type { NextConfig } from "next";
@@ -162,9 +163,9 @@ const nextConfig: NextConfig = {
 export default withMotherload(nextConfig);
 ```
 
-Your server and client components can now import every format but `.env`, which Next.js loads itself, with Turbopack or webpack, and `next build` fails on a type error in a data file's caller.
+Server and client components can now import every format except `.env` (Next.js loads `.env` files itself) under both Turbopack and webpack. Type errors in data imports fail `next build`.
 
-To type-check without building, run `next typegen` first, which writes the route types:
+To type-check without running a full build, run `next typegen` first:
 
 ```json title="package.json"
 {
@@ -176,12 +177,14 @@ To type-check without building, run `next typegen` first, which writes the route
 
 <Details summary="How the build checks the types" id="nextjs-type-check">
 
-Next.js type-checks with your project's `tsc` but without `--runExternalCode`, so `withMotherload` turns that check off and runs `tsc --noEmit --runExternalCode` itself, after the compile and before the prerender. Next.js still prints "Skipping validation of types" for its own check.
+Because Next.js runs `tsc` without `--runExternalCode`, `withMotherload()` disables Next.js's built-in check and runs `tsc --noEmit --runExternalCode` after compilation. Next.js still logs "Skipping validation of types" for its own check.
 
 </Details>
 
 </Tab>
 <Tab value="esbuild" id="setup-esbuild">
+
+Add the esbuild plugin to your build script:
 
 ```js title="build.mjs"
 import * as esbuild from "esbuild";
@@ -199,6 +202,8 @@ await esbuild.build({
 
 </Tab>
 <Tab value="webpack" id="setup-webpack">
+
+Add `motherload/webpack` to your module rules:
 
 ```js title="webpack.config.mjs"
 export default {
@@ -219,6 +224,8 @@ Compile TypeScript with `swc-loader` or `babel-loader`, since TypeScript 7 has n
 </Tab>
 <Tab value="Rspack" id="setup-rspack">
 
+Rspack supports webpack loaders directly, so use `motherload/webpack`:
+
 ```js title="rspack.config.mjs"
 export default {
   // ...
@@ -236,7 +243,7 @@ export default {
 </Tab>
 <Tab value="Cloudflare" id="setup-cloudflare-workers">
 
-Add Motherload's Vite plugin beside Cloudflare's:
+Add `motherload/vite` alongside Cloudflare's Vite plugin:
 
 ```ts title="vite.config.ts"
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -248,12 +255,12 @@ export default defineConfig({
 });
 ```
 
-Deploy with `wrangler deploy` after `vite build`: Wrangler's own bundler takes no plugin.
+Build with `vite build` before running `wrangler deploy`, since Wrangler's built-in bundler does not support plugins.
 
 </Tab>
 <Tab value="Jest" id="setup-jest">
 
-Add Motherload's transformer to your Jest config:
+Add `motherload/jest` to your Jest config:
 
 ```js title="jest.config.js"
 export default {
@@ -267,8 +274,9 @@ export default {
 };
 ```
 
+Run Jest with `--experimental-vm-modules` so Node supports ES module imports:
+
 ```sh
-# Jest runs ES modules only behind this Node flag
 NODE_OPTIONS=--experimental-vm-modules npx jest
 ```
 
@@ -277,13 +285,13 @@ NODE_OPTIONS=--experimental-vm-modules npx jest
 
 ### Editors
 
-Set up your editor to use the TypeScript 7.1 language server, with content mappers on.
+Configure your editor to use your workspace's TypeScript 7.1 language server with content mappers enabled.
 
 <Tabs items={["VS Code", "Cursor", "Zed"]}>
 <Tab value="VS Code" id="editor-vscode">
 
 1. Install the **TypeScript 7** extension (`TypeScriptTeam.native-preview`).
-2. Point it at the project's TypeScript: the extension's own copy is TypeScript 7.0, which has no content mappers.
+2. Point it at your workspace's TypeScript (the extension bundles TypeScript 7.0, which does not support content mappers):
 
    ```json title=".vscode/settings.json"
    {
@@ -292,13 +300,13 @@ Set up your editor to use the TypeScript 7.1 language server, with content mappe
    }
    ```
 
-3. Trust the workspace, and click **Allow** when the extension asks to use the workspace's TypeScript. Content mappers run in a trusted workspace only.
+3. Trust the workspace and click **Allow** when prompted to use the workspace TypeScript version. Content mappers only run in trusted workspaces.
 
 </Tab>
 <Tab value="Cursor" id="editor-cursor">
 
 1. Install the **TypeScript 7** extension (`TypeScriptTeam.native-preview`).
-2. Point it at the project's TypeScript: the extension's own copy is TypeScript 7.0, which has no content mappers.
+2. Point it at your workspace's TypeScript (the extension bundles TypeScript 7.0, which does not support content mappers):
 
    ```json title=".vscode/settings.json"
    {
@@ -307,13 +315,13 @@ Set up your editor to use the TypeScript 7.1 language server, with content mappe
    }
    ```
 
-3. Trust the workspace, and click **Allow** when the extension asks to use the workspace's TypeScript. Content mappers run in a trusted workspace only.
+3. Trust the workspace and click **Allow** when prompted to use the workspace TypeScript version. Content mappers only run in trusted workspaces.
 
 </Tab>
 <Tab value="Zed" id="editor-zed">
 
 1. Install the **TypeScript Language Server** extension by Zed Industries (search for "tsgo").
-2. Point it at the project's TypeScript, with content mappers on:
+2. Configure `.zed/settings.json` to run your workspace's TypeScript binary with `runExternalCode` enabled:
 
    ```jsonc title=".zed/settings.json"
    {
@@ -348,16 +356,16 @@ Set up your editor to use the TypeScript 7.1 language server, with content mappe
    }
    ```
 
-3. Trust the folder. In restricted mode, Zed starts no language server.
+3. Trust the folder so Zed starts the language server.
 
-Zed doesn't send data files to the language server, so an error inside one shows only in the type check.
+Zed does not send non-TypeScript files to the language server, so syntax errors inside data files appear in `tsc` rather than in the editor.
 
 </Tab>
 </Tabs>
 
 ### Loaders à la carte [#loaders-a-la-carte]
 
-The `motherload` package provides one unified content mapper for all data formats. You can also consume them à la carte.
+The `motherload` package bundles all formats into one content mapper. You can also install individual format packages:
 
 | Package | Extensions |
 | --- | --- |
@@ -370,11 +378,13 @@ The `motherload` package provides one unified content mapper for all data format
 | `@motherload/txt` | `.txt` |
 | `@motherload/md` | `.md` |
 
-Each one is set up as `motherload` is, under its own name. A project that reads YAML and TOML:
+Each format package exposes the same subpath exports as `motherload`. For example, to load only YAML and TOML, install those packages:
 
 ```sh
 npm install -D @motherload/yaml @motherload/toml
 ```
+
+Register each package in `tsconfig.json`:
 
 ```jsonc title="tsconfig.json"
 {
@@ -384,6 +394,8 @@ npm install -D @motherload/yaml @motherload/toml
   ] // [!code ++]
 }
 ```
+
+Then wire them into your runtime or bundler:
 
 ```sh tab="Node"
 node --import @motherload/yaml/register \
@@ -443,4 +455,4 @@ export default {
 };
 ```
 
-List each extension once, under `motherload` or under its own package: two packages that claim one extension fail the type check.
+Each extension can only be claimed by one package. Listing the same extension under both `motherload` and an individual package fails type-checking.

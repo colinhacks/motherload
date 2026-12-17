@@ -4,9 +4,7 @@ title: "Loaders"
 
 ## Loaders
 
-A loader turns a file into a module. Each file is parsed when the module is built, so a bundle holds the data as an object literal and no parser.
-
-The default export is the file's data, typed as `as const` would type it:
+Motherload parses each data file into a plain JavaScript module, so bundles ship data literals with no parser runtime. Every loader's default export is typed as if written `as const`:
 
 ```ts twoslash title="main.ts"
 import plans from "./plans.toml";
@@ -17,7 +15,7 @@ const pro = plans.pro;
 
 ### `.toml`
 
-Motherload reads TOML 1.1 with [smol-toml](https://github.com/squirrelchat/smol-toml):
+Motherload parses TOML 1.1 with [smol-toml](https://github.com/squirrelchat/smol-toml):
 
 ```ts twoslash tab="main.ts"
 import server from "./server.toml";
@@ -32,7 +30,7 @@ port = 8080
 enabled = true
 ```
 
-An offset date-time becomes a `Date`. A local date, time or date-time names no instant, so it stays its ISO text:
+Offset date-times become `Date` instances. Local dates, times, and date-times stay ISO strings:
 
 ```ts twoslash tab="main.ts"
 import release from "./release.toml";
@@ -47,7 +45,7 @@ at = 07:32:00
 
 ### `.yaml`
 
-Motherload reads `.yaml` and `.yml` files as YAML 1.2, with [yaml](https://eemeli.org/yaml/):
+Motherload parses `.yaml` and `.yml` files as YAML 1.2 with [yaml](https://eemeli.org/yaml/):
 
 ```ts twoslash tab="main.ts"
 import config from "./config.yaml";
@@ -63,7 +61,7 @@ hosts:
   - api.example.com
 ```
 
-A file of several documents, separated by `---`, is the list of them:
+Multi-document files separated by `---` export a tuple of each document:
 
 ```ts twoslash tab="main.ts"
 import deploy from "./deploy.yaml";
@@ -79,7 +77,7 @@ replicas: 2
 
 ### `.jsonc`
 
-Motherload reads JSONC, JSON with comments and trailing commas, with Microsoft's [jsonc-parser](https://github.com/microsoft/node-jsonc-parser):
+Motherload parses JSON with comments and trailing commas using [jsonc-parser](https://github.com/microsoft/node-jsonc-parser):
 
 ```ts twoslash tab="main.ts"
 import settings from "./settings.jsonc";
@@ -96,7 +94,7 @@ import settings from "./settings.jsonc";
 
 ### `.json5`
 
-Motherload reads JSON5 with [json5](https://json5.org), the JSON5 project's own parser:
+Motherload parses JSON5 with [json5](https://json5.org):
 
 ```ts twoslash tab="main.ts"
 import data from "./data.json5";
@@ -112,11 +110,11 @@ import data from "./data.json5";
 }
 ```
 
-<Callout>To import a JSON Schema file, `.schema.jsonc` or `.schema.json5`, as its type and a validator, use [dotschema](https://www.npmjs.com/package/dotschema).</Callout>
+<Callout>To import JSON Schema files (`.schema.jsonc` or `.schema.json5`) with inferred types and runtime validators, use [dotschema](https://www.npmjs.com/package/dotschema).</Callout>
 
 ### `.csv`
 
-Motherload reads CSV with [csv-parse](https://csv.js.org/parse/). The first row names the columns, and each later row is an object of strings keyed by them:
+Motherload parses CSV with [csv-parse](https://csv.js.org/parse/). The header row defines the property names, and every cell stays a `string`:
 
 ```ts twoslash tab="main.ts"
 import users from "./users.csv";
@@ -131,7 +129,7 @@ Grace Hopper,grace@example.com,10001
 
 ### `.tsv`
 
-A `.tsv` file is read the same way, with a tab between fields:
+Motherload parses `.tsv` files the same way, using tabs as delimiters:
 
 ```ts twoslash tab="main.ts"
 import scores from "./scores.tsv";
@@ -146,7 +144,7 @@ Grace	37
 
 ### `.txt`
 
-Importing a `.txt` file gives its text as a string:
+A `.txt` import returns the raw file contents as a `string`:
 
 ```ts twoslash tab="main.ts"
 import notes from "./notes.txt";
@@ -160,7 +158,7 @@ A second line.
 
 ### `.md`
 
-Importing a `.md` file gives its frontmatter, typed as a `.yaml` file is, and its Markdown body:
+A `.md` import returns its YAML frontmatter (typed like `.yaml`) and its Markdown body:
 
 ```ts twoslash tab="main.ts"
 import post from "./post.md";
@@ -178,7 +176,7 @@ tags: [data, types]
 The body of the post.
 ```
 
-Each part is also a named export. A page that lists posts can import the frontmatter alone, and the bundle leaves the bodies out:
+Both `frontmatter` and `md` are also named exports. Importing only `frontmatter` lets bundlers tree-shake the Markdown body:
 
 ```ts twoslash title="main.ts"
 import { frontmatter } from "./post.md";
@@ -187,7 +185,7 @@ import { frontmatter } from "./post.md";
 
 ### `.env`
 
-Importing a `.env` file sets its variables on `process.env` when the module runs, with no dotenv and no `--env-file`, and types each of them as a `string`:
+A side-effect import of a `.env` file loads its variables into `process.env` at runtime and types each key as `string`:
 
 ```ts twoslash tab="main.ts"
 import "./.env";
@@ -201,9 +199,9 @@ DATABASE_URL=postgres://localhost/app
 PORT=3000
 ```
 
-<Callout title="Best for scripts">Importing a `.env` file suits a script you run where the file is, such as a seed or a migration on your own machine. An application is often built where the file is not, in CI or on a host, and a missing file fails the build.</Callout>
+<Callout title="Best for scripts">Side-effect `.env` imports work best for local scripts like seeds or migrations, where the file exists on disk. Deployed apps are usually built in CI without local `.env` files, and a missing file fails the build.</Callout>
 
-The editor completes their names:
+Your editor autocompletes every declared key:
 
 ```ts twoslash title="main.ts"
 import "./.env";
@@ -212,7 +210,7 @@ process.env.D;
 //           ^|
 ```
 
-A name the file does not set is still `string | undefined`, so a misspelled one is an error:
+Undeclared keys remain `string | undefined`, catching typos at compile time:
 
 ```ts twoslash title="main.ts"
 // @errors: 2345
@@ -221,7 +219,7 @@ import "./.env";
 const url = new URL(process.env.DATABSE_URL);
 ```
 
-A file whose name ends in `.env`, such as `local.env`, needs no setup. Imported first, its values win over `.env`'s:
+Any filename ending in `.env` (such as `local.env`) works with no extra config. Earlier imports take precedence over later ones:
 
 ```ts twoslash tab="main.ts"
 import "./local.env";
@@ -236,7 +234,7 @@ DATABASE_URL=postgres://localhost/mine
 local.env
 ```
 
-Any other name, such as `.env.local`, goes in `extensions` in full, beside every format the project reads, since the entry's list replaces Motherload's:
+To import names that don't end in `.env` (like `.env.local`), add them to `extensions` alongside the other formats you use:
 
 ```jsonc title="tsconfig.json"
 {
@@ -253,14 +251,14 @@ Any other name, such as `.env.local`, goes in `extensions` in full, beside every
 }
 ```
 
-A bundle reads no `.env` file, since it runs wherever it is deployed. It takes its variables from the environment there, and stops at startup if one the file declares is unset:
+Bundles never inline `.env` values or read `.env` files from disk. Instead, they read from the host environment and throw on startup if any declared variable is missing:
 
 ```sh
 $ node dist/main.mjs
 Error: Motherload: .env declares DATABASE_URL, PORT, which the environment does not set. A bundle does not read .env: set them where it runs, or start it with node --env-file=.env.
 ```
 
-To run a bundle with the file on your own machine, pass the file to Node:
+To run a bundle locally with a `.env` file, pass it via Node's `--env-file` flag:
 
 ```sh
 node --env-file=.env dist/main.mjs
@@ -268,13 +266,13 @@ node --env-file=.env dist/main.mjs
 
 <Details summary="How the .env file is loaded" id="env-loading">
 
-A variable the environment already sets keeps its value. A bundle holds the names the file declares and none of its values, and Vite's dev server sends no `.env` file, whatever its name.
+Variables already set in the environment are never overwritten. Bundles embed only the variable names for startup validation, never their values. Vite's dev server also blocks HTTP requests to any `.env` file.
 
 </Details>
 
 ### `.sql`
 
-To import type-safe SQL files, use Motherload's sister project, [Reylo](https://reylo.dev). It types each query's parameters and rows from your database:
+To import type-safe SQL files, use Motherload's sister project, [Reylo](https://reylo.dev). It infers each query's parameters and return types directly from your database:
 
 {/* Reylo's own opening example (reylo.dev). Its mapper needs a live database and the reylo
     package, which this page's build has neither of, so the hidden module below stands in for

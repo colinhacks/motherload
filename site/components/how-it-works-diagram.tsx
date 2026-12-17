@@ -13,12 +13,12 @@ const mono = 'var(--font-code), ui-monospace, monospace';
 const sans = 'var(--font-text), ui-sans-serif, system-ui, sans-serif';
 
 const label =
-  'How Motherload turns a data file into a typed module. TypeScript 7.1, in tsc and the editor, hands plans.toml to Motherload, its content mapper, and gets back its types. At run time, the preload under Node.js or Nub, or the esbuild plugin, hands Motherload the same file and gets back a module.';
+  'How Motherload turns a data file into a typed module. TypeScript 7.1, in tsc and the editor, hands plans.toml to Motherload, its content mapper, and gets back its types. At runtime, a preload or bundler plugin hands Motherload the same file and gets back a module.';
 
 const nodes = [
   { title: 'TypeScript 7.1', note: 'tsc and the editor' },
   { title: 'Motherload', note: 'parses the file', accent: true },
-  { title: 'your runtime or bundler', note: 'Node.js, Nub or esbuild' },
+  { title: 'Runtime or bundler', note: 'Node, Bun, Vite, Next.js, …' },
 ];
 
 // What goes along each leg between two nodes: the file, from the node that imports it, and what

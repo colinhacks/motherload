@@ -1,6 +1,6 @@
 # Motherload with Next.js
 
-A Next.js 16.4 App Router app whose server component and client component import a TOML file, a CSV file and a Markdown file as typed modules, built by Motherload's loader under Turbopack and under webpack ([Next.js](https://motherload.dev/#setup-nextjs)).
+A Next.js 16.4 App Router app whose server and client components import TOML, CSV, and Markdown files as typed modules under both Turbopack and webpack ([Next.js setup](https://motherload.dev/#setup-nextjs)).
 
 ## Run it
 
@@ -12,7 +12,7 @@ nub run start           # next start on http://localhost:3000
 nub run build:webpack   # the same build with webpack; then nub run start
 ```
 
-With `dev` or `start` running, the page shows the values twice, once from the server component and once from the client component:
+With `dev` or `start` running, the page renders the parsed values from both the server component and the client component:
 
 ```text
 $ curl -s localhost:3000 | grep -o '<pre id="[a-z]*">[^<]*</pre>'
@@ -20,23 +20,25 @@ $ curl -s localhost:3000 | grep -o '<pre id="[a-z]*">[^<]*</pre>'
 <pre id="client">{&quot;title&quot;:&quot;Motherload example&quot;,&quot;port&quot;:8080,&quot;users&quot;:[&quot;Ada Lovelace&quot;,&quot;Hopper, Grace&quot;],&quot;post&quot;:&quot;Hello, Motherload&quot;}</pre>
 ```
 
-After either build, the same two lines are in the prerendered page, `.next/server/app/index.html`, and the values are in the browser's code under `.next/static/chunks/`, as plain objects with no parser beside them.
+After either build, both elements appear in `.next/server/app/index.html`, and the client bundle under `.next/static/chunks/` embeds plain objects with no parser.
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency: the loader builds each data file into a module at build time, and nothing of Motherload runs in the app. TypeScript 7.1 and `@types/node` (for `next.config.ts`) are development dependencies too. The `typecheck` script is `next typegen && tsc --noEmit --runExternalCode`, the type check without a build: `next typegen` writes the route types `LayoutProps` reads, and `--runExternalCode` lets `tsc` run the content mapper. The other scripts are Next's own commands.
-- In `next.config.ts`, `withMotherload` from `motherload/next` wraps the config. It adds a `turbopack.rules` entry that sends every format but `.env` through `motherload/turbopack`, with `as: "*.js"` so that Turbopack reads the loader's output as JavaScript, and a `webpack()` hook that adds the same loader, `motherload/webpack`, for `--webpack`. And it moves the type check: `next build` checks with the project's `tsc` but without `--runExternalCode`, so on its own it fails with TS18068 on `tsconfig.json`. The wrapper sets `typescript.ignoreBuildErrors` to turn that check off, and runs `tsc --noEmit --runExternalCode` in `compiler.runAfterProductionCompile`, after the compile and before the prerender; `next build` still prints "Skipping validation of types" for its own check. The option `turbopack.root` exists only because the example sits inside this repository (below).
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads; the rest is what `create-next-app` writes.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each. The server component `app/page.tsx` renders it, with a `@ts-expect-error` on a key `config.toml` does not have, and so does the client component `app/client-site.tsx` (`"use client"`), whose copy of the data goes to the browser.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload`, TypeScript 7.1, and `@types/node` (for `next.config.ts`) packages are dev dependencies. Data files are compiled at build time, so nothing from Motherload runs in production.
+- **Scripts (`package.json`):** The `typecheck` script runs `next typegen && tsc --noEmit --runExternalCode` to generate Next.js route types before invoking the content mapper. The other scripts are standard Next.js commands.
+- **Loader config (`next.config.ts`):** Wrapping the config with `withMotherload()` from `motherload/next` wires every format except `.env` into `turbopack.rules` (using `motherload/turbopack` with `as: "*.js"`) and adds `motherload/webpack` for `--webpack` builds.
+- **Build-time type-checking (`next.config.ts`):** Because `next build` invokes `tsc` without `--runExternalCode`, it would fail on its own with `TS18068` on `tsconfig.json`. The `withMotherload()` wrapper sets `typescript.ignoreBuildErrors` and runs `tsc --noEmit --runExternalCode` in `compiler.runAfterProductionCompile`, so `next build` still logs "Skipping validation of types" for its own check.
+- **TypeScript (`tsconfig.json`):** Adds `motherload` to `contentMappers`; the rest is standard `create-next-app` config.
+- **App components:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. Both the server component (`app/page.tsx`, which also includes a `@ts-expect-error` check) and the client component (`app/client-site.tsx`) render the parsed data.
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install -D motherload typescript @types/node` instead of the `link:` dependency on `../..`.
-- Drop `turbopack.root` from `next.config.ts`. It points Turbopack at this directory because the repository's own `pnpm-lock.yaml`, two levels up, would otherwise make Next.js take the repository for the workspace root.
-- Import no `.env` file: Next.js loads `.env` files itself, and `withMotherload` leaves them to Next.js.
+- Install from npm instead of using the `link:../..` dependency: `npm install -D motherload typescript @types/node`.
+- Remove `turbopack.root` from `next.config.ts`. It only exists so Turbopack does not treat this monorepo's top-level `pnpm-lock.yaml` as the workspace root.
+- Do not import `.env` files with Motherload. Next.js loads `.env` files itself, and `withMotherload()` leaves them alone.
 
 ## Notes
 
-- **Without the loader,** `next build` stops at the first data file: Turbopack says `./config.toml` is an "Unknown module type", webpack that `./post.md` needs "an appropriate loader".
-- **The `AGENTS.md` file** is what `next dev` writes for coding agents (turned off with `agentRules: false`); it is kept so that running the app leaves no new file.
+- **Without the loader:** Running `next build` stops at the first data file: Turbopack reports `./config.toml` as an "Unknown module type" and webpack asks for "an appropriate loader" on `./post.md`.
+- **Generated `AGENTS.md`:** Kept committed because `next dev` writes it automatically unless `agentRules: false` is set.

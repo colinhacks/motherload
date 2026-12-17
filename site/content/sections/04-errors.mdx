@@ -4,7 +4,7 @@ title: "Errors"
 
 ## Errors
 
-Invalid data in a file is a type error. Each loader hands its parser's error to the TypeScript compiler with the file, line, column, span and message, so `tsc` and the editor report it where it is:
+Invalid syntax or malformed data produces a TypeScript error. Each loader forwards parser diagnostics with exact file, line, and column spans to `tsc` and your editor:
 
 ```ansi title="Terminal"
 $ tsc --noEmit --runExternalCode

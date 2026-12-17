@@ -1,6 +1,6 @@
 # Motherload with Node
 
-A script and its test that import a TOML file, a CSV file and a Markdown file as typed modules, loaded by Motherload's preload under `node --import` ([Node](https://motherload.dev/#setup-node)).
+A Node script and test suite that import TOML, CSV, and Markdown files as typed modules using Motherload's preload under `node --import` ([Node setup](https://motherload.dev/#setup-node)).
 
 ## Run it
 
@@ -12,12 +12,13 @@ nub run test        # Node's test runner: 1 test, 1 pass
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a dependency, not a development dependency: the preload turns each data file into a module when the script runs. TypeScript 7.1 and `@types/node` are development dependencies. The `start` and `test` scripts pass `--import motherload/register` to `node`, and `typecheck` runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The `allowImportingTsExtensions` option lets `main.ts` import `./site.ts` by its own name, as Node runs it.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `main.ts` prints them, and `site.test.ts` checks them, with a `@ts-expect-error` on a key `config.toml` does not have.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload` package is a regular dependency because the preload compiles data files at runtime. TypeScript 7.1 and `@types/node` are dev dependencies.
+- **Scripts (`package.json`):** The `start` and `test` scripts pass `--import motherload/register` to `node`. The `typecheck` script runs `tsc --noEmit --runExternalCode` to invoke the content mapper.
+- **TypeScript (`tsconfig.json`):** The `contentMappers` array lists `motherload` to claim all supported formats, and `allowImportingTsExtensions` lets `main.ts` import `./site.ts` directly as Node runs it.
+- **App and tests:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The entrypoint `main.ts` prints the parsed values, and `site.test.ts` checks them (including a `@ts-expect-error` on a missing TOML key).
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install motherload` and `npm install -D typescript @types/node` instead of the `link:` dependency on `../..`.
-- Nothing else here exists only because Motherload is linked from this repository.
+- Install from npm instead of using the `link:../..` dependency: `npm install motherload && npm install -D typescript @types/node`.
+- Nothing else in this example is specific to this repository.

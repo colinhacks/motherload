@@ -1,11 +1,9 @@
 ---
 title: Motherload
-description: Import a TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text or .env file and get a typed module.
+description: Import TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text, and .env files into TypeScript as typed modules.
 ---
 
-Motherload is a set of TypeScript loaders for data formats: import a TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text or `.env` file and get a typed module.
-
-It's powered by TypeScript's [_content mappers_](https://github.com/microsoft/typescript-go/pull/4712) (introduced typescript@7.1). These are like plugins for TypeScript, and it lets Motherload provide _full static types_ for the imported data, in a way that natively integrates with `tsc`.
+Motherload lets you import TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text, and `.env` files into TypeScript as typed modules. Powered by TypeScript 7.1 [content mappers](https://github.com/microsoft/typescript-go/pull/4712), it gives you full static types natively in `tsc` and your editor:
 
 ```ts twoslash tab="main.ts"
 import plans from "./plans.toml";
@@ -59,4 +57,4 @@ The first beta.
 DATABASE_URL=postgres://localhost/app
 ```
 
-Hover over an import to see its type. Each type comes from the file, in the type check and in the editor, and the same imports run under Node.js, Nub and esbuild.
+Hover over any import to inspect its inferred type. At runtime, a preload or bundler plugin compiles the same imports into plain JavaScript modules.

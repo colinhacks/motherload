@@ -14,24 +14,42 @@
 
 <br/>
 
-Motherload is a set of TypeScript loaders for data formats: import a TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text or `.env` file and get a typed module.
+Motherload lets you import TOML, YAML, JSONC, JSON5, CSV, TSV, Markdown, text, and `.env` files into TypeScript as typed modules. Powered by TypeScript 7.1 [content mappers](https://github.com/microsoft/typescript-go/pull/4712), it gives you full static types natively in `tsc` and your editor:
 
-It's powered by TypeScript's [_content mappers_](https://github.com/microsoft/typescript-go/pull/4712) (introduced typescript@7.1). These are like plugins for TypeScript, and it lets Motherload provide _full static types_ for the imported data, in a way that natively integrates with `tsc`.
+```ts
+import config from "./config.toml";   // { readonly name: "demo"; readonly port: 8080; ... }
+import team from "./team.yaml";       // readonly [{ readonly name: "Ada"; readonly role: "admin" }, ...]
+import users from "./users.csv";      // readonly { readonly name: string; readonly email: string }[]
+import post from "./post.md";         // { readonly md: string; readonly frontmatter: { readonly title: "Hello"; ... } }
+import "./.env";                      // types declared process.env keys as string
+```
+
+Full interactive docs live at **[motherload.dev](https://motherload.dev)**.
 
 ## Setup
 
-Motherload needs:
+Install Motherload, enable it in TypeScript, and wire it into your runtime or bundler.
 
-- **TypeScript 7.1 or later.**
-- **Node 24 or later, Bun or nub.**
+### Install
+
+Motherload requires **TypeScript 7.1+** and **Node 24+** (or Bun).
+
+For bundled apps (Vite, Next.js, esbuild, webpack, Rspack, or Cloudflare Workers), install `motherload` as a dev dependency:
 
 ```sh
 npm install -D motherload typescript
 ```
 
-An app that runs under the preload, not as a bundle, loads its data files at run time, so it installs Motherload as a dependency: `npm install motherload`.
+If your app loads data files at runtime with the preload (Node, Bun, or Nub), install `motherload` as a regular dependency:
 
-Name Motherload in `tsconfig.json`, and type-check with `--runExternalCode`, the flag that lets `tsc` run content mappers:
+```sh
+npm install motherload
+npm install -D typescript
+```
+
+### TypeScript
+
+Add Motherload to `tsconfig.json`:
 
 ```jsonc
 // tsconfig.json
@@ -40,6 +58,8 @@ Name Motherload in `tsconfig.json`, and type-check with `--runExternalCode`, the
   "contentMappers": [{ "package": "motherload" }]
 }
 ```
+
+Pass `--runExternalCode` to `tsc` so it runs content mappers:
 
 ```jsonc
 // package.json
@@ -50,25 +70,31 @@ Name Motherload in `tsconfig.json`, and type-check with `--runExternalCode`, the
 }
 ```
 
-Load Motherload when your code runs, so that a data-file import works at run time too. On Node:
+### Runtimes and bundlers
+
+Register Motherload so data imports work at runtime. On Node, pass `--import`:
 
 ```sh
 node --import motherload/register main.ts
 ```
 
+For other runtimes, bundlers, and test runners, use the matching subpath export:
+
 | Runtime or bundler | Setup |
 | --- | --- |
 | Bun | `preload = ["motherload/register"]` in `bunfig.toml` |
-| nub | `"preload": ["motherload/register"]` in `nub.jsonc` |
+| Nub | `"preload": ["motherload/register"]` in `nub.jsonc` |
 | Vite, Vitest, Rollup, Rolldown | `import motherload from "motherload/vite"`, then `motherload()` in `plugins` |
 | esbuild, `Bun.build` | `import motherload from "motherload/esbuild"`, then `motherload()` in `plugins` |
-| webpack, Rspack | `use: "motherload/webpack"` in a rule for the data files, in `module.rules` |
-| Next.js | `import { withMotherload } from "motherload/next"`, then `export default withMotherload(nextConfig)`: the loader for Turbopack and webpack, and the type check inside `next build` ([setup](https://motherload.dev/#setup-nextjs)) |
-| Jest | `"motherload/jest"` in `transform`, for the data files ([setup](https://motherload.dev/#setup-jest)) |
+| webpack, Rspack | `use: "motherload/webpack"` in a rule for the data files in `module.rules` |
+| Next.js | `import { withMotherload } from "motherload/next"`, then `export default withMotherload(nextConfig)` ([setup](https://motherload.dev/#setup-nextjs)) |
+| Jest | `"motherload/jest"` in `transform` for the data files ([setup](https://motherload.dev/#setup-jest)) |
 
-Each setup has a working example project to copy: [examples](https://github.com/colinhacks/motherload/tree/main/examples).
+Each setup has a complete working project in [examples](https://github.com/colinhacks/motherload/tree/main/examples). You can also install individual format packages [à la carte](https://motherload.dev/#loaders-a-la-carte).
 
-In VS Code or Cursor, install the **TypeScript 7** extension (`TypeScriptTeam.native-preview`) and point it at your project's TypeScript, since the extension bundles TypeScript 7.0:
+### Editors
+
+In VS Code or Cursor, install the **TypeScript 7** extension (`TypeScriptTeam.native-preview`) and point it at your workspace's TypeScript (the extension bundles TypeScript 7.0, which does not support content mappers):
 
 ```jsonc
 // .vscode/settings.json
@@ -78,15 +104,15 @@ In VS Code or Cursor, install the **TypeScript 7** extension (`TypeScriptTeam.na
 }
 ```
 
-Then trust the workspace, and click **Allow** when the extension asks to use the workspace's TypeScript. Zed takes a few more settings: see [Editors](https://motherload.dev/#editors).
-
-The `motherload` package provides one unified content mapper for all data formats. You can also consume them [à la carte](https://motherload.dev/#loaders-a-la-carte).
+Trust the workspace and click **Allow** when prompted to use the workspace TypeScript version. For Zed, see [Editors](https://motherload.dev/#editors).
 
 ## Loaders
 
-Each file is parsed when the module is built, so a bundle holds the data and no parser. The default export is the data, typed as `as const` would type it.
+Motherload parses each data file into a plain JavaScript module, so bundles ship data literals with no parser runtime. Every loader's default export is typed as if written `as const`.
 
 ### `.toml`
+
+Motherload parses TOML 1.1 with [smol-toml](https://github.com/squirrelchat/smol-toml). Given `config.toml`:
 
 ```toml
 name = "demo"
@@ -95,6 +121,8 @@ port = 8080
 [server]
 host = "localhost"
 ```
+
+Import it directly in TypeScript:
 
 ```ts
 import config from "./config.toml";
@@ -107,7 +135,7 @@ import config from "./config.toml";
 
 ### `.yaml`
 
-Motherload reads `.yaml` and `.yml` files:
+Motherload parses `.yaml` and `.yml` files as YAML 1.2 with [yaml](https://eemeli.org/yaml/). Given `team.yaml`:
 
 ```yaml
 - name: Ada
@@ -115,6 +143,8 @@ Motherload reads `.yaml` and `.yml` files:
 - name: Grace
   role: member
 ```
+
+Import it in TypeScript:
 
 ```ts
 import team from "./team.yaml";
@@ -124,7 +154,7 @@ import team from "./team.yaml";
 // ]
 ```
 
-A file of several documents, separated by `---`, is the list of them:
+Multi-document files separated by `---` export a tuple of each document. Given `deploy.yaml`:
 
 ```yaml
 kind: Service
@@ -132,6 +162,8 @@ kind: Service
 kind: Deployment
 replicas: 2
 ```
+
+Import both documents as a tuple:
 
 ```ts
 import deploy from "./deploy.yaml";
@@ -143,6 +175,8 @@ import deploy from "./deploy.yaml";
 
 ### `.jsonc`
 
+Motherload parses JSON with comments and trailing commas using [jsonc-parser](https://github.com/microsoft/node-jsonc-parser). Given `settings.jsonc`:
+
 ```jsonc
 {
   // the editor's font size
@@ -150,6 +184,8 @@ import deploy from "./deploy.yaml";
   "exclude": ["dist",],
 }
 ```
+
+Import it in TypeScript:
 
 ```ts
 import settings from "./settings.jsonc";
@@ -161,6 +197,8 @@ import settings from "./settings.jsonc";
 
 ### `.json5`
 
+Motherload parses JSON5 with [json5](https://json5.org). Given `strings.json5`:
+
 ```json5
 {
   // shown on the sign-in page
@@ -169,63 +207,27 @@ import settings from "./settings.jsonc";
 }
 ```
 
+Import it in TypeScript:
+
 ```ts
 import strings from "./strings.json5";
 // strings: { readonly welcome: "Welcome back"; readonly retries: 3 }
 ```
 
 > [!NOTE]
-> To import a JSON Schema file, `.schema.jsonc` or `.schema.json5`, as its type and a validator, use [dotschema](https://www.npmjs.com/package/dotschema).
-
-### `.env`
-
-Importing a `.env` file sets its variables on `process.env` when the module runs, and types each of them as a `string`:
-
-```sh
-DATABASE_URL=postgres://localhost/app
-PORT=3000
-```
-
-```ts
-import "./.env";
-
-process.env.DATABASE_URL; // string
-process.env.PORT;         // string
-```
-
-> [!NOTE]
-> Importing a `.env` file suits a script you run where the file is, such as a seed or a migration on your own machine. An application is often built where the file is not, in CI or on a host, and a missing file fails the build.
-
-A variable the environment already sets keeps its value, and a bundle holds none of the file's values.
-
-A file whose name ends in `.env`, such as `local.env`, needs no setup. Imported first, its values win over `.env`'s:
-
-```ts
-import "./local.env";
-import "./.env";
-```
-
-Any other name, such as `.env.local`, goes in `extensions` in full, beside every format the project reads, since the entry's list replaces Motherload's:
-
-```jsonc
-{ "package": "motherload", "extensions": [".env", ".env.local" /* ... */] }
-```
-
-A bundle reads no `.env` file, since it runs wherever it is deployed. It takes its variables from the environment there, and stops at startup if one the file declares is unset, so on your own machine it runs with the file passed to Node:
-
-```sh
-node --env-file=.env dist/main.mjs
-```
+> To import JSON Schema files (`.schema.jsonc` or `.schema.json5`) with inferred types and runtime validators, use [dotschema](https://www.npmjs.com/package/dotschema).
 
 ### `.csv`
 
-The header names the columns, and every value is a string, as written.
+Motherload parses CSV with [csv-parse](https://csv.js.org/parse/). The header row defines the property names, and every cell stays a `string`. Given `users.csv`:
 
 ```csv
 name,email
 Ada,ada@example.com
 Grace,grace@example.com
 ```
+
+Import it in TypeScript:
 
 ```ts
 import users from "./users.csv";
@@ -237,13 +239,15 @@ import users from "./users.csv";
 
 ### `.tsv`
 
-The same as `.csv`, with a tab between fields.
+Motherload parses `.tsv` files the same way, using tabs as delimiters. Given `scores.tsv`:
 
 ```tsv
 player	score
 Ada	42
 Grace	37
 ```
+
+Import it in TypeScript:
 
 ```ts
 import scores from "./scores.tsv";
@@ -255,9 +259,13 @@ import scores from "./scores.tsv";
 
 ### `.txt`
 
+A `.txt` import returns the raw file contents as a `string`. Given `notes.txt`:
+
 ```txt
 Notes from the lab.
 ```
+
+Import it in TypeScript:
 
 ```ts
 import notes from "./notes.txt";
@@ -266,7 +274,7 @@ import notes from "./notes.txt";
 
 ### `.md`
 
-Importing a `.md` file gives its frontmatter, typed from the file, and its Markdown body:
+A `.md` import returns its YAML frontmatter (typed like `.yaml`) and its Markdown body. Given `post.md`:
 
 ```md
 ---
@@ -277,6 +285,8 @@ draft: false
 
 The body of the post.
 ```
+
+Import it in TypeScript:
 
 ```ts
 import post from "./post.md";
@@ -289,15 +299,58 @@ import post from "./post.md";
 // }
 ```
 
-Each part is also a named export, so a bundle that imports the frontmatter alone leaves out the body:
+Both `frontmatter` and `md` are also named exports. Importing only `frontmatter` lets bundlers tree-shake the Markdown body:
 
 ```ts
 import { frontmatter } from "./post.md";
 ```
 
+### `.env`
+
+A side-effect import of a `.env` file loads its variables into `process.env` at runtime and types each key as `string`. Given `.env`:
+
+```sh
+DATABASE_URL=postgres://localhost/app
+PORT=3000
+```
+
+Import it for its side effect:
+
+```ts
+import "./.env";
+
+process.env.DATABASE_URL; // string
+process.env.PORT;         // string
+```
+
+> [!NOTE]
+> Side-effect `.env` imports work best for local scripts like seeds or migrations, where the file exists on disk. Deployed apps are usually built in CI without local `.env` files, and a missing file fails the build.
+
+Variables already set in the environment are never overwritten. Any filename ending in `.env` (such as `local.env`) works with no extra config, and earlier imports take precedence over later ones:
+
+```ts
+import "./local.env";
+import "./.env";
+```
+
+To import names that don't end in `.env` (like `.env.local`), add them to `extensions` alongside the other formats you use:
+
+```jsonc
+{ "package": "motherload", "extensions": [".env", ".env.local" /* ... */] }
+```
+
+Bundles never inline `.env` values or read `.env` files from disk. Instead, they read from the host environment and throw on startup if any declared variable is missing, so run a bundle locally with Node's `--env-file` flag:
+
+```sh
+node --env-file=.env dist/main.mjs
+```
+
+> [!NOTE]
+> To import type-safe `.sql` files, use Motherload's sister project, [Reylo](https://reylo.dev).
+
 ## Errors
 
-Invalid data in a file is a type error, at the line and column of the problem:
+Invalid syntax or malformed data produces a TypeScript error at the exact line and column:
 
 ```
 $ tsc --noEmit --runExternalCode

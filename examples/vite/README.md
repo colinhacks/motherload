@@ -1,6 +1,6 @@
 # Motherload with Vite
 
-A Vite page in TypeScript, with no framework, that imports a TOML file, a CSV file and a Markdown file as typed modules and shows their values, with a Vitest test of the same module, both through Motherload's Vite plugin ([Vite](https://motherload.dev/#setup-vite)).
+A plain TypeScript Vite app and Vitest suite that import TOML, CSV, and Markdown files as typed modules using `motherload/vite` ([Vite setup](https://motherload.dev/#setup-vite)).
 
 ## Run it
 
@@ -12,21 +12,22 @@ nub run build       # vite build: dist/index.html and dist/assets/index-*.js, wh
 nub run preview     # dist/ on http://localhost:4173, the same page
 ```
 
-While `nub run dev` runs, an edit to `config.toml` reloads the page with the new value (`[vite] (client) page reload config.toml`).
+While `nub run dev` is running, editing `config.toml` reloads the page with the updated value (`[vite] (client) page reload config.toml`).
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency: the plugin runs in the dev server, the build and Vitest, and the built page carries the values. The packages `typescript` (7.1), `vite` and `vitest` are development dependencies too. The `typecheck` script runs `tsc --noEmit --runExternalCode`, which runs the content mapper; the build checks no types.
-- In `vite.config.ts`, `plugins: [motherload()]` turns each data file into a module holding its parsed value. Vitest reads the same file, so the test needs no config of its own.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The option `allowImportingTsExtensions` lets `main.ts` import `./site.ts` by its own name, and `lib` has `dom` for the page.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `main.ts`, which `index.html` loads, writes them into the page, and `site.test.ts` checks them, with a `@ts-expect-error` on a key `config.toml` does not have.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload`, TypeScript 7.1, `vite`, and `vitest` packages are all dev dependencies. The plugin compiles data files at build time, so the output bundle ships plain values with no parser.
+- **Scripts (`package.json`):** The `typecheck` script runs `tsc --noEmit --runExternalCode` because `vite build` strips types without type-checking.
+- **Vite and Vitest (`vite.config.ts`):** Registers `motherload()` in `plugins`. Vitest reads `vite.config.ts` automatically and needs no extra config.
+- **TypeScript (`tsconfig.json`):** Lists `motherload` in `contentMappers`, enables `allowImportingTsExtensions` for `./site.ts`, and includes `"dom"` in `lib`.
+- **App and tests:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The entrypoint `main.ts` renders them into `index.html`, and `site.test.ts` checks them (including a `@ts-expect-error` on a missing TOML key).
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install -D motherload typescript vite vitest` instead of the `link:` dependency on `../..`.
-- Nothing else here exists only because Motherload is linked from this repository.
+- Install from npm instead of using the `link:../..` dependency: `npm install -D motherload typescript vite vitest`.
+- Nothing else in this example is specific to this repository.
 
 ## Notes
 
-- In the dev server, the page imports `/config.toml?import`, which is the plugin's module; `/config.toml` itself, opened in a tab or with `curl`, is the file as written, served as a static file by Vite.
+- **Dev server requests:** In `vite dev`, the app imports `/config.toml?import` (served as a compiled JS module by Motherload). Opening `/config.toml` directly in a browser or with `curl` returns the raw file as a static asset.

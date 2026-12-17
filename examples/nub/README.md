@@ -1,6 +1,6 @@
 # Motherload with Nub
 
-A script and its test that import a TOML file, a CSV file and a Markdown file as typed modules, loaded by Motherload's preload from `nub.jsonc`, so `nub main.ts` needs no flag ([Nub](https://motherload.dev/#setup-nub)).
+A Nub script and test suite that import TOML, CSV, and Markdown files as typed modules. Motherload's preload is configured in `nub.jsonc`, so `nub main.ts` needs no extra flag ([Nub setup](https://motherload.dev/#setup-nub)).
 
 ## Run it
 
@@ -12,19 +12,20 @@ nub run test        # nub --test, Node's test runner under Nub: 1 test, 1 pass
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a dependency, not a development dependency: the preload turns each data file into a module when the script runs. The development dependencies are `typescript` (7.1) and `@types/node`. The `start` script is `nub main.ts` and `test` is `nub --test`, with no flag, and `typecheck` runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
-- The `nub.jsonc` file sets `"preload": ["motherload/register"]`, which Nub loads before the code it runs, for `nub main.ts` and for each test file `nub --test` runs.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The `allowImportingTsExtensions` option lets `main.ts` import `./site.ts` by its own name, as Nub runs it.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `main.ts` prints them, and `site.test.ts` checks them, with a `@ts-expect-error` on a key `config.toml` does not have.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload` package is a regular dependency because the preload compiles data files at runtime. TypeScript 7.1 and `@types/node` are dev dependencies.
+- **Scripts (`package.json`):** The `start` script runs `nub main.ts` and `test` runs `nub --test` with no extra flags. The `typecheck` script runs `tsc --noEmit --runExternalCode` to invoke the content mapper.
+- **Preload (`nub.jsonc`):** Sets `"preload": ["motherload/register"]`, which Nub loads automatically for both `nub main.ts` and `nub --test`.
+- **TypeScript (`tsconfig.json`):** The `contentMappers` array lists `motherload` to claim all supported formats, and `allowImportingTsExtensions` lets `main.ts` import `./site.ts` directly.
+- **App and tests:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The entrypoint `main.ts` prints the values, and `site.test.ts` checks them (including a `@ts-expect-error` on a missing TOML key).
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `nub add motherload` and `nub add -D typescript @types/node` instead of the `link:` dependency on `../..`.
-- Nothing else here exists only because Motherload is linked from this repository.
+- Install from npm instead of using the `link:../..` dependency: `nub add motherload && nub add -D typescript @types/node`.
+- Nothing else in this example is specific to this repository.
 
 ## Notes
 
-- Nub reads `.toml` files itself, and the preload takes them over: under `nub.jsonc`'s preload a TOML integer above 2^53 is a `bigint` and an offset date-time a `Date`, where Nub's own loader fails on the integer and turns the date-time into a plain object.
-- A `NODE_COMPAT=1` in the environment makes Nub run as plain Node, which skips `nub.jsonc`: `nub main.ts` then fails with `ERR_UNKNOWN_FILE_EXTENSION` on `config.toml`. Unset it, or set it to `0`.
-- Under strict Node, `nub --node main.ts` fails the same way, since `--node` skips `nub.jsonc` too; `nub --node --import motherload/register main.ts` runs.
+- **Built-in TOML loader:** Nub's own `.toml` loader is overridden by Motherload's preload. With Motherload, integers above 2^53 become `bigint` and offset date-times become `Date` (Nub's built-in loader fails on large integers and returns plain objects for date-times).
+- **Environment override (`NODE_COMPAT=1`):** Setting `NODE_COMPAT=1` makes Nub behave like plain Node and skip `nub.jsonc`, causing `ERR_UNKNOWN_FILE_EXTENSION` on `config.toml`. Unset it or set it to `0`.
+- **Strict Node mode:** Running `nub --node main.ts` skips `nub.jsonc` the same way. Pass `--import motherload/register` explicitly when using `--node`.

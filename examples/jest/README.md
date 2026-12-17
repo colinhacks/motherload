@@ -1,6 +1,6 @@
 # Motherload with Jest
 
-A Jest test in TypeScript that imports a TOML file, a CSV file and a Markdown file as typed modules through Motherload's transformer, in both of Jest's module modes ([Jest](https://motherload.dev/#setup-jest)).
+A TypeScript Jest test suite that imports TOML, CSV, and Markdown files as typed modules using `motherload/jest`, demonstrating both ES module and CommonJS modes ([Jest setup](https://motherload.dev/#setup-jest)).
 
 ## Run it
 
@@ -14,21 +14,22 @@ The ES module run also prints Node's `ExperimentalWarning: VM Modules is an expe
 
 ## How Motherload is wired in
 
-- In `package.json`, `motherload` is a development dependency, for the type check and the transformer. The packages `typescript` (7.1), `jest`, `@jest/globals` and `@types/node` are development dependencies too, and the CommonJS run adds `babel-jest`, `@babel/core`, `@babel/preset-env` and `@babel/preset-typescript`. The `test` script runs `jest` under `NODE_OPTIONS=--experimental-vm-modules`, the flag Jest needs for ES modules, and the `test:cjs` script runs it without the flag, with `jest.cjs.config.js`. The `typecheck` script runs `tsc --noEmit --runExternalCode`, which runs the content mapper.
-- In `jest.config.js`, the ES module run, `transform` sends `.toml`, `.csv` and `.md` files to `motherload/jest`: Jest reads test code through its own runtime, which no preload reaches. Its `extensionsToTreatAsEsm` lists the three beside `.ts`, so a data file's module is an ES module like the test that imports it. No transform claims the `.ts` files, so Jest strips their types itself.
-- In `jest.cjs.config.js`, the CommonJS run, the same transformer writes CommonJS, since Jest asks for it there, and babel-jest compiles the `.ts` files to CommonJS with preset-env and preset-typescript.
-- In `tsconfig.json`, `contentMappers` names `motherload` alone, which claims every format Motherload reads. The option `allowImportingTsExtensions` lets the files import `./site.ts` by its own name, and `erasableSyntaxOnly` and `verbatimModuleSyntax` keep the TypeScript to what stripping its types runs.
-- The module `site.ts` imports `config.toml`, `users.csv` and `post.md` and reads a value from each; `site.test.ts` checks them, with a `@ts-expect-error` on a key `config.toml` does not have.
-- The `.vscode/` and `.zed/` directories hold the editor settings from [Editors](https://motherload.dev/#editors).
+- **Dependencies (`package.json`):** The `motherload`, TypeScript 7.1, `jest`, `@jest/globals`, and `@types/node` packages are dev dependencies. The CommonJS run also installs `babel-jest`, `@babel/core`, `@babel/preset-env`, and `@babel/preset-typescript`.
+- **Scripts (`package.json`):** The `test` script runs Jest with `NODE_OPTIONS=--experimental-vm-modules` for ES modules, `test:cjs` runs with `jest.cjs.config.js` and no Node flag, and `typecheck` runs `tsc --noEmit --runExternalCode`.
+- **ESM config (`jest.config.js`):** Routes `.toml`, `.csv`, and `.md` files to `motherload/jest` (Jest uses its own module runtime, which Node preloads cannot reach). Listing those extensions in `extensionsToTreatAsEsm` keeps them as ES modules while Jest strips `.ts` types natively.
+- **CommonJS config (`jest.cjs.config.js`):** Uses `motherload/jest` (which emits CommonJS when Jest requests it) alongside `babel-jest` with `preset-env` and `preset-typescript` for `.ts` files.
+- **TypeScript (`tsconfig.json`):** Lists `motherload` in `contentMappers`, enables `allowImportingTsExtensions` for `./site.ts`, and turns on `erasableSyntaxOnly` and `verbatimModuleSyntax` for type-stripping compatibility.
+- **App and tests:** The `site.ts` module imports `config.toml`, `users.csv`, and `post.md`. The test file `site.test.ts` checks the parsed values and includes a `@ts-expect-error` on a missing TOML key.
+- **Editors:** The `.vscode/` and `.zed/` folders include the settings from [Editors](https://motherload.dev/#editors).
 
 ## In your own project
 
-- Run `npm install -D motherload typescript jest @jest/globals @types/node` instead of the `link:` dependency on `../..`, and for the CommonJS run `npm install -D babel-jest @babel/core @babel/preset-env @babel/preset-typescript`.
-- Keep the configuration of the mode you run, as `jest.config.js`; the ES module run needs no Babel.
-- Nothing else here exists only because Motherload is linked from this repository.
+- Install from npm instead of using the `link:../..` dependency: `npm install -D motherload typescript jest @jest/globals @types/node`. For CommonJS mode, also add `babel-jest @babel/core @babel/preset-env @babel/preset-typescript`.
+- Keep only the config for the module mode you use as `jest.config.js`; ES module mode needs no Babel.
+- Nothing else in this example is specific to this repository.
 
 ## Notes
 
-- Without the data extensions in `extensionsToTreatAsEsm`, the ES module run gets each data file as CommonJS, and a default import reads its `exports` object: `TypeError: Cannot read properties of undefined (reading 'port')`.
-- A transform of `"\\.[jt]sx?$": "babel-jest"` with no Babel config fails a `.ts` test that has a type annotation (`Jest encountered an unexpected token`); the ES module run needs no transform for `.ts`.
-- Jest 30.5 prints only its summary lines when it sees a coding agent's environment (`AI_AGENT`, `CLAUDECODE`).
+- **Missing `extensionsToTreatAsEsm`:** Without listing the data extensions in ESM mode, Jest loads them as CommonJS and default imports read the `exports` object, failing with `TypeError: Cannot read properties of undefined (reading 'port')`.
+- **Unconfigured `babel-jest`:** Mapping `"\\.[jt]sx?$": "babel-jest"` without a Babel config fails on `.ts` type annotations (`Jest encountered an unexpected token`). Leave `.ts` untransformed in ESM mode.
+- **Compact agent output:** Jest 30.5 prints only summary lines when `AI_AGENT` or `CLAUDECODE` is set in the environment.

@@ -4,6 +4,6 @@ title: "How it works"
 
 ## How it works
 
-The type check and the editor run Motherload as a content mapper: TypeScript hands it each data file a project imports, and it returns the module's types. At run time, a preload or a bundler plugin turns the same file into a module.
+In `tsc` and your editor, TypeScript runs Motherload as a content mapper to infer types from each imported data file. At runtime, a preload or bundler plugin compiles the same file into a JavaScript module.
 
 <HowItWorksDiagram />
