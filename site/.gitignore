@@ -3,3 +3,4 @@ build/
 *.tsbuildinfo
 /.react-router/
 /.source/
+/.darjeeling/
