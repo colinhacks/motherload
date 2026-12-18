@@ -27,6 +27,10 @@
    collapsibles, code that never scrolls sideways and one cursor per kind of thing. */
 
 @source './';
+/* The dev-mode comments overlay and its CLI never reach a built page, so no word in them may become a
+   class in a site's production CSS. */
+@source not './comments';
+@source not './comments-cli.js';
 
 :root {
   /* The brand colour, used for washes and rules; `--color-fd-primary` is the accent where it
@@ -448,8 +452,8 @@ html .prose {
    rule, not only while the pointer is over the block, so a reader sees which names can be hovered
    (Motherload's docs do the same). Its cursor is the code's text cursor (Cursors, at the end).
    The token is a button, which lays out as an inline block whatever its `display`, so its 1px rule
-   made every line holding one 1px taller than the rest (23.1px against 22.1px), and a block of 13
-   such lines scrolled; the negative margin takes the rule back out of the line's height. */
+   made every line holding one 1px taller than the rest (23.1px against 22.1px), so a block given
+   `maxLines` scrolled early; the negative margin takes the rule back out of the line's height. */
 .twoslash .twoslash-hover {
   transition: border-color 80ms;
   border-bottom-color: color-mix(in oklab, currentColor var(--dk-hover-rule), transparent);
@@ -497,12 +501,9 @@ html .prose {
   display: none;
 }
 
-/* A type is not held to a code block's 13 lines: the popup scrolls as one at 400px (twoslash.css),
-   and a pinned card scrolls with the block around it, so neither gets a scrollbar of its own. */
 .fd-twoslash-popover figure.shiki [role='region'],
 .twoslash-query-line figure.shiki [role='region'] {
   padding-block: 0;
-  max-height: none;
 }
 
 .fd-twoslash-popover figure.shiki .line,
@@ -685,14 +686,6 @@ figure.shiki code > :is(.twoslash-query-line, .dk-error-line) + .line:last-child
 
 #nd-page figure.shiki > [role='region'] {
   overflow-x: hidden;
-}
-
-/* A block shows 13 lines and scrolls (components/codeblock.tsx); ```ts full shows every line. The 13
-   count code: a block holding a pinned `^?` or error card keeps the 600px it had, since a 4-line
-   example whose card made it 326px tall scrolled 11px of its card out of view (Reylo's TypeScript
-   page). `:where` keeps this as easy for a site to override as the class. */
-:where(#nd-page figure.shiki:has(.twoslash-query-line, .dk-error-line)) > [role='region'] {
-  max-height: 600px;
 }
 
 #nd-page figure.shiki[data-full] > [role='region'] {

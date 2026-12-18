@@ -22,8 +22,9 @@ export function CodeBlock({ ref, title, keepBackground = false, icon, Actions = 
             className,
         ]
             .filter(Boolean)
-            .join(' '), children: [title ? (_jsxs("div", { className: "flex text-fd-muted-foreground items-center gap-2 h-9.5 border-b px-4", children: [typeof icon === 'string' ? _jsx("div", { className: "[&_svg]:size-3.5", dangerouslySetInnerHTML: { __html: icon } }) : icon, _jsx("figcaption", { className: "flex-1 truncate", children: title }), Actions({ className: '-me-2' })] })) : (Actions({ className: 'absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground' })), _jsx("div", { role: "region", tabIndex: 0, className: "text-[0.8125rem] py-3.5 overflow-auto max-h-[calc(13*1.7*var(--dk-code-size,13px)+1.75rem)] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring", style: {
+            .join(' '), children: [title ? (_jsxs("div", { className: "flex text-fd-muted-foreground items-center gap-2 h-9.5 border-b px-4", children: [typeof icon === 'string' ? _jsx("div", { className: "[&_svg]:size-3.5", dangerouslySetInnerHTML: { __html: icon } }) : icon, _jsx("figcaption", { className: "flex-1 truncate", children: title }), Actions({ className: '-me-2' })] })) : (Actions({ className: 'absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground' })), _jsx("div", { role: "region", tabIndex: 0, className: "text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring", style: {
                     '--padding-right': !title ? 'calc(var(--spacing) * 8)' : undefined,
+                    maxHeight: props['data-max-lines'] ? `calc(${Number(props['data-max-lines'])} * 1.7 * var(--dk-code-size, 13px) + 1.75rem)` : undefined,
                     counterSet: props['data-line-numbers'] ? `line ${Number(props['data-line-numbers-start'] ?? 1) - 1}` : undefined,
                 }, children: children })] }));
 }
