@@ -177,7 +177,8 @@ export function Shot({ file, children }: { file: string; children: ReactNode }) 
         {panes}
       </Frame>
       <Frame storage={`motherload-showcase-layout:tabs:${file}`} label={`${file} · tabs`} kind="tabs">
-        <CodeBlockTabs defaultValue={titleOf(panes[0]!)}>
+        {/* `dk-code-tabs`, the class of the docs page's code tabs, for their tab strip and chosen tab. */}
+        <CodeBlockTabs className="dk-code-tabs" defaultValue={titleOf(panes[0]!)}>
           <CodeBlockTabsList>
             {panes.map((pane) => (
               <CodeBlockTabsTrigger key={titleOf(pane)} value={titleOf(pane)}>

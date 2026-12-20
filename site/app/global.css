@@ -139,24 +139,26 @@
   gap: 12px;
 }
 
+/* A segmented switch, square, its chosen option drawn as darjeeling draws a chosen tab: the accent's
+   wash under the primary text. */
 .ml-segmented {
   display: inline-flex;
+  gap: 1px;
   padding: 2px;
   border: 1px solid var(--color-fd-border);
-  border-radius: 9999px;
   background: var(--color-fd-background);
 }
 
 .ml-segmented button {
   padding: 3px 10px;
-  border-radius: 9999px;
   font-family: var(--font-mono);
   font-size: 12px;
+  color: var(--color-fd-muted-foreground);
 }
 
 .ml-segmented button[aria-pressed='true'] {
-  color: var(--color-fd-primary-foreground);
-  background: var(--color-fd-primary);
+  color: var(--color-fd-primary);
+  background: var(--dk-switch-on);
 }
 
 .ml-padding {
@@ -284,6 +286,33 @@
   padding-inline: 20px;
 }
 
+/* Each block is a plate as the docs page draws its code: square, on darjeeling's recessed plate
+   colours, with a neutral 6px bracket at each corner over the border (darjeeling's style.css draws
+   those only inside the docs page, `#nd-page`, which the showcase is not). */
+.ml-split::after,
+.ml-tabs > .dk-code-tabs::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--dk-tick);
+  opacity: 0.72;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+}
+
+.ml-block figure.shiki {
+  background: var(--dk-plate);
+}
+
 /* The split block: two of darjeeling's code blocks as the two panes of one card. main.ts takes the
    larger share, below which its types' cards open; the file takes 42%, or its own width where it
    is wider. A dragged divider sets main.ts's width instead. */
@@ -291,17 +320,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(42%, max-content);
   width: 1120px;
-  overflow: hidden;
   border: 1px solid var(--color-fd-border);
-  border-radius: 16px;
-  background: var(--color-fd-card);
+  background: var(--dk-plate);
   box-shadow: var(--shot-shadow);
 }
 
 .ml-split > figure {
   margin: 0;
   border: none;
-  border-radius: 0;
   box-shadow: none;
 }
 
@@ -313,6 +339,7 @@
   height: 46px;
   padding-inline: 20px;
   font-size: 15px;
+  background: var(--dk-plate-bar);
 }
 
 /* The code tabs: darjeeling's code tabs, as the docs page's hero draws them (mono labels), at the
@@ -322,17 +349,16 @@
   display: flex;
   flex-direction: column;
   width: 760px;
-  overflow: hidden;
-  border-radius: 16px;
   box-shadow: var(--shot-shadow);
 }
 
 .ml-tabs > div:first-child {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   margin: 0;
-  border-radius: inherit;
+  background: var(--dk-plate);
 }
 
 .ml-tabs [role='tablist'] {
@@ -340,7 +366,7 @@
   padding-inline: 10px;
 }
 
-.ml-tabs [role='tab'] {
+.ml-tabs [role='tablist'] > [role='tab'] {
   padding: 12px 10px;
   font-family: var(--font-mono);
   font-size: 15px;
@@ -354,7 +380,6 @@
 
 .ml-tabs [role='tabpanel'] > figure {
   flex: 1;
-  border-radius: 0 0 16px 16px;
 }
 
 /* The handles: the divider, the right edge, the bottom edge and the corner. Each is invisible, so
@@ -438,7 +463,6 @@
   background: none;
   border-right: 3px solid var(--ore);
   border-bottom: 3px solid var(--ore);
-  border-bottom-right-radius: 14px;
 }
 
 .ml-block .ml-grip:hover::after,

@@ -6,7 +6,8 @@ const color = {
   muted: 'var(--color-fd-muted-foreground)',
   headings: 'var(--color-fd-headings)',
   border: 'var(--color-fd-border)',
-  card: 'var(--color-fd-card)',
+  plate: 'var(--dk-plate)',
+  tick: 'var(--dk-tick)',
   accent: 'var(--color-fd-primary)',
 };
 const mono = 'var(--font-code), ui-monospace, monospace';
@@ -40,9 +41,23 @@ function Text({ x, y, children, size = 12, fill = color.muted, weight = 400, anc
   );
 }
 
-/** A box with the code blocks' thin border and rounded corners; Motherload's in the accent. */
+/**
+ * A plate drawn as the code blocks are: a thin border, square corners and a 6px bracket at each
+ * corner, 1.5px thick from the border's outer edge inward, as darjeeling draws them. The brackets
+ * are neutral; Motherload's box and its brackets are in the accent.
+ */
 function Box({ x, y, w, h, accent = false }: { x: number; y: number; w: number; h: number; accent?: boolean }) {
-  return <rect x={x} y={y} width={w} height={h} rx={12} style={{ fill: color.card, stroke: accent ? color.accent : color.border, strokeWidth: 1 }} />;
+  // The rect's 1px stroke is centred on a half pixel, so its outer edge is half a pixel out, and a
+  // 1.5px stroke whose outer edge meets it is centred 0.75px in from there.
+  const [left, top, right, bottom] = [x - 0.5, y - 0.5, x + w + 0.5, y + h + 0.5];
+  const [l, t, r, b, arm] = [left + 0.75, top + 0.75, right - 0.75, bottom - 0.75, 6];
+  const brackets = `M${l} ${top + arm}V${t}H${left + arm}M${right - arm} ${t}H${r}V${top + arm}M${l} ${bottom - arm}V${b}H${left + arm}M${right - arm} ${b}H${r}V${bottom - arm}`;
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} style={{ fill: color.plate, stroke: accent ? color.accent : color.border, strokeWidth: 1 }} />
+      <path d={brackets} style={{ fill: 'none', stroke: accent ? color.accent : color.tick, strokeWidth: 1.5, opacity: accent ? 1 : 0.72 }} />
+    </g>
+  );
 }
 
 /** A straight arrow from (x1, y1) to (x2, y2) with an open head, drawn thin and muted. */
