@@ -36,6 +36,7 @@
   /* The brand colour, used for washes and rules; `--color-fd-primary` is the accent where it
      carries text, so a light theme can darken it for contrast on white. */
   --dk-accent: hsl(46, 97%, 52%);
+  --dk-warn: #b45309;
   /* Inline code, the table of contents' code chips and code in a summary are a wash of this colour,
      the text's own grey, not of the accent: on the accent's 13% wash, inline code was hard to read:
      a murky olive
@@ -61,6 +62,11 @@
   --dk-popover-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.18);
   /* The one column of prose, headings, code, tab groups and tables ("The reading measure"). */
   --dk-column: 40rem;
+  /* Architectural drafting-plate surfaces and 6px corner-bracket tones. */
+  --dk-plate: color-mix(in oklab, var(--color-fd-foreground) 3%, var(--color-fd-background));
+  --dk-plate-bar: color-mix(in oklab, var(--color-fd-foreground) 5.5%, var(--color-fd-background));
+  --dk-tick: var(--color-fd-muted-foreground);
+  --dk-tick-hover: color-mix(in oklab, var(--dk-accent) 82%, var(--color-fd-primary));
   /* Terminal transcripts: dimmed default output, SGR 2 faint text, and quieter `$ ` / `> ` prompt,
      keeping contrast on the card while staying clearly distinct at each step. */
   --dk-term-out: hsl(0, 0%, 42%);
@@ -70,6 +76,10 @@
 }
 
 .dark {
+  --dk-warn: #e0a040;
+  --dk-plate: color-mix(in oklab, black 35%, var(--color-fd-background));
+  --dk-plate-bar: color-mix(in oklab, var(--color-fd-foreground) 3.5%, var(--dk-plate));
+  --dk-tick-hover: var(--dk-accent);
   --dk-popover-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6);
   --dk-term-out: hsl(0, 0%, 58%);
   --dk-term-out-dim: hsl(0, 0%, 40%);
@@ -635,7 +645,7 @@ figure.shiki code > :is(.twoslash-query-line, .dk-error-line) + .line:last-child
   margin-block: 4px;
   padding: 4px;
   border: 1px solid var(--color-fd-border);
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: rgba(0, 0, 0, 0.08) 0px 1px 4px;
   font-size: 0.8rem;
   line-height: 1em;
@@ -729,8 +739,8 @@ code {
    `--shiki-*` foreground so they inherit `--dk-term-out`, while ANSI-colored or grammar-colored
    spans override `--shiki-light` / `--shiki-dark` inline and stay vivid in both themes. */
 .shiki:not(.not-darjeeling-codeblock *) code .dk-prompt {
-  user-select: none;
   -webkit-user-select: none;
+  user-select: none;
   color: var(--dk-term-prompt);
   --shiki-light: var(--dk-term-prompt);
   --shiki-dark: var(--dk-term-prompt);
@@ -758,35 +768,115 @@ code {
   text-decoration-color: currentColor;
 }
 
+/* ── Standalone fenced code blocks & code-tab plates ─────────────────────────
+   Non-clickable code plates carry sharp 0px hairlines, recessed plate surfaces, and steady neutral
+   6px L-corner brackets (opacity 0.72) that stay neutral on hover. Blocks nested inside code-tab
+   groups, Twoslash popovers/queries, or `.dk-plain-code` containers stay flat with no extra ticks. */
+#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki) {
+  position: relative;
+  border-radius: 0;
+  border-color: var(--color-fd-border);
+  background: var(--dk-plate);
+  box-shadow: none;
+  overflow: visible;
+}
+
+#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki) > div:first-child:not([role='region']) {
+  background: var(--dk-plate-bar);
+  border-radius: 0;
+}
+
+#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--dk-tick);
+  opacity: 0.72;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+}
+
+#nd-page .dk-code-tabs {
+  position: relative;
+  border-radius: 0;
+  border-color: var(--color-fd-border);
+  background: var(--dk-plate);
+  overflow: visible;
+}
+
+#nd-page .dk-code-tabs::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--dk-tick);
+  opacity: 0.72;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+}
+
+#nd-page .dk-code-tabs figure.shiki {
+  border-radius: 0;
+  background: var(--dk-plate);
+  box-shadow: none;
+}
+
+#nd-page .dk-code-copy {
+  border-radius: 0;
+}
+
 /* ── Code tabs ───────────────────────────────────────────────────────────────
    A group of tabs whose blocks share a file name (Reylo's examples: one SQL
    file in Postgres, MySQL and SQLite). The name stands at the right end of the
    strip, in mono, quieter than the tabs, with a file glyph, so the group has
    one bar: which variant on the left, which file on the right
-   (components/code-tabs.tsx). */
-/* The tabs fill the strip's height, so the active tab's rule, which Fumadocs pins to the tab's
-   foot, sits on the strip's lower edge; the file name and the switch, taller than a tab, are what
-   set that height and stay centred in it. With the strip's items centred instead, every tab ended
-   2.5px short of the edge and its rule floated above it. */
-.dk-code-tabs [role='tablist'] {
-  align-items: stretch;
+   (components/code-tabs.tsx). Selected tabs use the light accent wash and primary text
+   (`--dk-switch-on` / `--color-fd-primary`) with hard 0px corners and no bottom underline. */
+.dk-code-tabs > [role='tablist'] {
+  align-items: center;
+  gap: 2px;
+  padding-block: 4px;
+  background: var(--dk-plate-bar);
+  border-radius: 0;
 }
 
 .dk-code-tabs [role='tablist'] > :not([role='tab']) {
   align-self: center;
 }
 
-/* A tab's label sat 0.36px high in its tab, in code tabs and in Fumadocs' `<Tabs>` alike
-   (ink-align.mjs, 2026-11-20): the padding moves it down by that much, and the tab, with the
-   active tab's rule at its foot, stays where it is. */
 .dk-code-tabs [role='tablist'] > [role='tab'] {
+  border-radius: 0;
   padding-block: calc(0.375rem + 0.2px) calc(0.375rem - 0.2px);
 }
 
+.dk-code-tabs > [role='tablist'] > [role='tab'][data-state='active'],
+#nd-page [role='tablist']:not(.dk-variant-switch [role='tablist']) > [role='tab'][data-state='active'] {
+  background: var(--dk-switch-on);
+  color: var(--color-fd-primary);
+  border-radius: 0;
+}
+
 #nd-page [role='tablist']:not(.dk-code-tabs [role='tablist'], .dk-variant-switch [role='tablist']) > [role='tab'] {
-  /* Text snaps to whole pixels, so a fraction of padding moved nothing: a line a pixel taller,
-     and a pixel less padding under it, centres the label half a pixel lower at the same height. */
-  padding-block: 0.5rem calc(0.5rem - 1px);
+  border-radius: 0;
+  padding-inline: 0.5rem;
+  padding-block: 0.375rem calc(0.375rem - 1px);
   line-height: calc(1.25rem + 1px);
 }
 
@@ -799,10 +889,8 @@ code {
 }
 
 /* A strip of seven tabs or more stays on one line in the 40rem column: its labels are 11px and 5px
-   a side, in place of 12px and 8px, the active tab's rule keeps to its label, and the strip starts
-   11px in, so the first label still lines up with the code under it, and ends 4px in. Of the
-   strip's 623px, Motherload's hero (main.ts and its seven files) takes 588px, where it needed
-   682px of 622px, and Reylo's nine SQLite drivers 611px. On a phone such a strip still wraps. */
+   a side, in place of 12px and 8px, and the strip starts 11px in, so the first label still lines up
+   with the code under it, and ends 4px in. On a phone such a strip still wraps. */
 #nd-page [role='tablist']:has(> [role='tab']:nth-child(7)) {
   padding-inline: 0.6875rem 0.25rem;
 }
@@ -810,10 +898,6 @@ code {
 #nd-page [role='tablist']:has(> [role='tab']:nth-child(7)) > [role='tab'] {
   font-size: 0.6875rem;
   padding-inline: 0.3125rem;
-}
-
-#nd-page [role='tablist']:has(> [role='tab']:nth-child(7)) > [role='tab'] > div {
-  inset-inline: 0.3125rem;
 }
 
 .dk-code-tabs-file {
@@ -860,7 +944,7 @@ code {
   gap: 1px;
   padding: 2px;
   border: 1px solid var(--color-fd-border);
-  border-radius: 7px;
+  border-radius: 0;
 }
 
 #nd-page .dk-variant-switch [role='tab'] {
@@ -869,7 +953,7 @@ code {
   font-weight: 500;
   line-height: 1;
   padding: 4px 7px;
-  border-radius: 5px;
+  border-radius: 0;
   color: var(--color-fd-muted-foreground);
   background: transparent;
   white-space: nowrap;
@@ -1067,48 +1151,54 @@ code {
 
 
 /* ── <Callout> (components/callout.tsx) ──────────────────────────────────────
-   A flat card like a code block's frame, with no shadow: a header bar, ruled off like a titled
-   code block's and a shade darker, holds the amber icon and the label; the text below is an aside,
-   14px beside the body's 16px and halfway from the body's colour to the quiet grey, its links in
-   the same colour and its code as much smaller as its text: 12px, where the page's is 13px. A code
-   block inside sits on the page's colour, so it reads as a block within the card. */
+   Option A — Quiet Inline Surface: one flat, single-surface frame with no split header bar and no
+   curved left accent stripe, so notes read as calm asides quieter than prose and code blocks.
+   Warnings use semantic amber (`--dk-warn`) on the icon and a whisper-tinted border; info notes
+   stay neutral. Body text sits at 13.5px muted, with inline code at 12px. */
 
 #nd-page .dk-callout {
-  margin-block: 1.5rem;
+  margin-block: 1.35rem;
+  padding: 0.875rem 1.0625rem 0.9375rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 12px;
-  background: var(--color-fd-card);
-  overflow: hidden;
+  border-radius: 0;
+  background: color-mix(in oklab, var(--color-fd-card) 78%, var(--color-fd-background));
+}
+
+#nd-page .dk-callout[data-type='warning'] {
+  border-color: color-mix(in oklab, var(--dk-warn) 26%, var(--color-fd-border));
+  background: color-mix(in oklab, var(--dk-warn) 3%, var(--color-fd-card));
 }
 
 #nd-page .dk-callout-head {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 2.375rem;
-  padding: 6px 18px;
-  border-bottom: 1px solid var(--color-fd-border);
-  background: color-mix(in oklab, var(--color-fd-foreground) 4%, var(--color-fd-card));
-  font-size: 0.90625rem;
+  gap: 0.45rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.125rem;
+  letter-spacing: -0.005em;
   color: var(--color-fd-headings);
 }
 
 #nd-page .dk-callout-head svg {
   flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--dk-accent);
+  width: 14px;
+  height: 14px;
+  transform: translateY(-0.5px);
+  color: var(--color-fd-muted-foreground);
+}
+
+#nd-page .dk-callout[data-type='warning'] .dk-callout-head svg {
+  color: var(--dk-warn);
 }
 
 #nd-page .dk-callout-body {
   --dk-callout-text: color-mix(in srgb, var(--dk-prose) 50%, var(--dk-quiet));
   --tw-prose-links: var(--dk-callout-text);
   --dk-code-size: 12px;
-  padding: 14px 20px 16px;
-  font-size: 0.875rem;
-  line-height: 1.75;
+  font-size: 0.84375rem;
+  line-height: 1.65;
   color: var(--dk-callout-text);
 }
 
@@ -1215,7 +1305,7 @@ code {
   gap: 0.4375rem;
   height: 2.125rem;
   padding: 0 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--dk-accent);
   color: hsl(0 0% 6%);
   font-size: 0.875rem;
@@ -1401,7 +1491,7 @@ code {
 #nd-page .dk-accordions [data-dk-accordion-panel] > div {
   margin: 0 0 1rem;
   padding: 0.85rem 1rem;
-  border-radius: 0.6rem;
+  border-radius: 0;
   background: color-mix(in oklab, var(--color-fd-foreground) 4.5%, var(--color-fd-background));
 }
 /* Below md the margin is narrower than the icon: it joins the chevron at the right end. */
@@ -1793,7 +1883,7 @@ html #nd-page .prose table {
   width: 1.75rem;
   height: 1.75rem;
   border: 1px solid transparent;
-  border-radius: 0.375rem;
+  border-radius: 0;
   color: var(--color-fd-muted-foreground);
   background: transparent;
   cursor: pointer;
@@ -1895,7 +1985,7 @@ html #nd-page .prose table {
   margin-top: 0.25rem;
 }
 
-/* Clean flat sidebar rows: unclipped soft active pill with no colliding vertical bar. */
+/* Crisp 0px sidebar rows with a 2px left accent bar on the active page. */
 .dk-pages-item,
 .dk-pages-link {
   position: relative;
@@ -1904,16 +1994,18 @@ html #nd-page .prose table {
   gap: 0.375rem;
   min-height: 2rem;
   padding-inline: 0.625rem;
-  border-radius: 0.4375rem;
+  border-radius: 0;
+  border-inline-start: 2px solid transparent;
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-fd-muted-foreground);
-  transition: color 120ms, background-color 120ms;
+  transition: color 120ms, background-color 120ms, border-color 120ms;
 }
 
 button.dk-pages-item {
   width: 100%;
   border: 0;
+  border-inline-start: 2px solid transparent;
   background: transparent;
   text-align: start;
   font-family: inherit;
@@ -1929,11 +2021,13 @@ button.dk-pages-item {
 .dk-pages-item[aria-current='page'] {
   font-weight: 500;
   color: var(--color-fd-headings);
-  background: color-mix(in oklab, var(--dk-accent) 10%, transparent);
+  border-inline-start-color: var(--dk-accent);
+  background: color-mix(in oklab, var(--dk-accent) 11%, transparent);
 }
 
 .dark .dk-pages-item[aria-current='page'] {
-  background: color-mix(in oklab, var(--dk-accent) 14%, transparent);
+  border-inline-start-color: var(--dk-accent);
+  background: color-mix(in oklab, var(--dk-accent) 13%, transparent);
 }
 
 /* A page named for a file (`code` in its entry) is a chip, as a code token in the table of contents
@@ -1967,7 +2061,7 @@ button.dk-pages-item {
   margin-inline-start: auto;
   padding: 1px 5px;
   border: 1px solid color-mix(in oklab, var(--color-fd-border) 70%, transparent);
-  border-radius: 0.25rem;
+  border-radius: 0;
   font-family: var(--font-mono);
   font-size: 0.625rem;
   font-weight: 400;
@@ -2154,30 +2248,71 @@ button.dk-pages-item {
 }
 
 /* ── The pager ──────────────────────────────────────────────────────────────
-   The previous and next pages at the foot of a page (`Pager` in shell.tsx): two large cards side
-   by side, the previous on the left and the next on the right, each its direction over the page's
-   name; the border takes the accent on hover. A page with only one keeps it on its own side. */
+   The previous and next pages at the foot of a page (`Pager` in shell.tsx): two compact hairline
+   cards side by side, the previous on the left and the next on the right, each its direction over
+   the page's name; hovering tints the card and border. A page with only one keeps it on its side. */
 #nd-page .dk-pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 4rem;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
 }
 
 #nd-page .dk-pager a {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 1.125rem 1.25rem 1.25rem;
+  gap: 0.1875rem;
+  padding: 0.625rem 0.875rem 0.6875rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.875rem;
-  background: var(--color-fd-card);
+  border-radius: 0;
+  background: transparent;
   text-decoration: none;
-  transition: border-color 120ms, background-color 120ms;
+  transition: border-color 140ms, background-color 140ms;
+}
+
+#nd-page .dk-pager a::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dk-accent), transparent);
+  opacity: 0;
+  transition: opacity 160ms;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#nd-page .dk-pager a::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--dk-tick-hover);
+  opacity: 0;
+  transition: opacity 160ms;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
 }
 
 #nd-page .dk-pager a:hover {
-  border-color: color-mix(in oklab, var(--color-fd-primary) 70%, transparent);
+  border-color: var(--color-fd-border);
+  background: var(--dk-plate);
+}
+
+#nd-page .dk-pager a:hover::before,
+#nd-page .dk-pager a:hover::after {
+  opacity: 1;
 }
 
 #nd-page .dk-pager .dk-pager-next {
@@ -2189,19 +2324,16 @@ button.dk-pages-item {
 #nd-page .dk-pager-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  font-size: 0.8125rem;
-  /* A whole-pixel line: on the inherited 19.5px one the label and its arrow snapped to the pixel
-     grid apart, and the arrow read level on some pages and 1px high on others. */
-  line-height: 1.25rem;
+  gap: 0.3125rem;
+  font-size: 0.71875rem;
+  /* A whole-pixel line so the label and its arrow snap together on every page height. */
+  line-height: 1rem;
   color: var(--color-fd-muted-foreground);
 }
 
 #nd-page .dk-pager-label svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  /* The arrows sat 0.63px low beside their labels (optical-spacing's ink-align.mjs, 2026-11-19). */
-  translate: 0 -0.625px;
+  width: 0.75rem;
+  height: 0.75rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -2210,9 +2342,9 @@ button.dk-pages-item {
 }
 
 #nd-page .dk-pager-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
   color: var(--color-fd-headings);
 }
 
@@ -2264,11 +2396,11 @@ button.dk-pages-item {
   margin-bottom: 1rem;
   padding: 0 0.5rem 0 0.6875rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.5625rem;
+  border-radius: 0;
   font-size: 0.8125rem;
   line-height: 1;
   color: var(--color-fd-muted-foreground);
-  background: var(--color-fd-background);
+  background: var(--dk-plate);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
   transition: color 140ms, border-color 140ms, box-shadow 140ms;
 }
@@ -2315,7 +2447,7 @@ button.dk-pages-item {
   min-width: 1.25rem;
   height: 1.25rem;
   padding: 0 0.25rem;
-  border-radius: 0.3125rem;
+  border-radius: 0;
   border: 1px solid var(--color-fd-border);
   border-bottom-width: 2px;
   background: var(--color-fd-card);
@@ -2371,7 +2503,7 @@ html:has(.dk-search[open]) {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.875rem;
+  border-radius: 0;
   color: var(--color-fd-popover-foreground);
   background: var(--color-fd-popover);
   box-shadow: 0 24px 60px -20px rgb(15 23 42 / 0.3), var(--dk-popover-shadow);
@@ -2456,7 +2588,7 @@ html:has(.dk-search[open]) {
 .dk-search-close {
   flex: none;
   display: flex;
-  border-radius: 0.375rem;
+  border-radius: 0;
   transition: color 120ms;
 }
 
@@ -2471,7 +2603,7 @@ html:has(.dk-search[open]) {
   /* Lower case has no capitals to centre: its letters sat 0.8px low, and text moves a whole pixel. */
   padding: 0 0.375rem 2px;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.375rem;
+  border-radius: 0;
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 0.75rem;
   line-height: 1;
@@ -2550,7 +2682,7 @@ html:has(.dk-search[open]) {
   grid-template-columns: 1rem minmax(0, 1fr);
   column-gap: 0.75rem;
   padding: 0.4375rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: 0;
   color: var(--color-fd-muted-foreground);
 }
 
@@ -2727,12 +2859,6 @@ html:has(.dk-search[open]) {
   transform: rotate(-3deg);
 }
 
-/* A code tab's rule under the chosen tab is the accent, a rule rather than text, so a light theme
-   that darkens `--color-fd-primary` for its text still draws it in the brand colour. */
-[role='tab'][data-state='active'] > div.absolute.bottom-0 {
-  background-color: var(--dk-accent);
-}
-
 /* ── Blueprint Rails default chrome (`DocsShell` with `topbar = true`) ── */
 .dk-topbar {
   display: none;
@@ -2756,10 +2882,27 @@ html:has(.dk-search[open]) {
     z-index: 40;
     display: block;
     height: 3.5rem;
-    border-bottom: 1px solid var(--color-fd-border);
-    background: color-mix(in oklab, var(--color-fd-background) 62%, transparent);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-fd-border) 88%, transparent);
+    background: color-mix(in oklab, var(--color-fd-background) 72%, transparent);
+    /* Put -webkit-backdrop-filter before backdrop-filter: LightningCSS drops unprefixed
+       backdrop-filter if the prefixed property comes second. */
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      inset 0 -1px 0 rgb(255 255 255 / 0.45),
+      0 1px 12px -4px rgb(0 0 0 / 0.06);
+  }
+
+  .dark .dk-topbar {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-fd-card) 74%, transparent),
+      color-mix(in oklab, var(--color-fd-background) 68%, transparent)
+    );
+    border-bottom-color: color-mix(in oklab, var(--color-fd-border) 88%, rgb(255 255 255 / 0.14));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 4px 18px -6px rgb(0 0 0 / 0.55);
   }
 
   .dk-topbar-inner {
@@ -2952,8 +3095,8 @@ html:has(.dk-search[open]) {
     scrollbar-width: none;
     margin-top: 0.25rem;
     padding-block: 0.75rem 1.25rem;
-    mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
     -webkit-mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
   }
 
   #nd-docs-layout[data-dk-topbar]:not([data-dk-pages]) #nd-toc .overflow-auto a {
@@ -3026,8 +3169,8 @@ html:has(.dk-search[open]) {
   #nd-docs-layout[data-dk-topbar] #nd-toc > .overflow-auto {
     margin-top: 0.25rem;
     padding-block: 0.75rem 1.25rem;
-    mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
     -webkit-mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, white 12px, white calc(100% - 12px), transparent);
   }
 
   #nd-docs-layout[data-dk-pages] #nd-toc .overflow-auto a {
@@ -3067,8 +3210,8 @@ html:has(.dk-search[open]) {
     linear-gradient(to bottom, color-mix(in oklab, var(--color-fd-foreground) 4.5%, transparent) 1px, transparent 1px);
   background-size: 64px 64px;
   background-position: -1px -1px;
-  mask-image: radial-gradient(ellipse 88% 95% at 24% 0%, #000 12%, transparent 88%);
   -webkit-mask-image: radial-gradient(ellipse 88% 95% at 24% 0%, #000 12%, transparent 88%);
+  mask-image: radial-gradient(ellipse 88% 95% at 24% 0%, #000 12%, transparent 88%);
   pointer-events: none;
   z-index: 0;
 }
@@ -3094,30 +3237,20 @@ html:has(.dk-search[open]) {
   z-index: 1;
 }
 
-/* Obsidian code frames, editorial hairline tables & quiet accent callouts */
-.dark #nd-docs-layout[data-dk-topbar] #nd-page figure.shiki {
-  background: #0f0f12;
-  border-color: hsl(0 0% 16%);
-  box-shadow: 0 10px 28px -20px rgb(0 0 0 / 0.65);
-}
-
-.dark #nd-docs-layout[data-dk-topbar] #nd-page figure.shiki > div:first-child:not([role='region']) {
-  background: #151519;
-}
-
+/* Editorial hairline tables on recessed architectural plates */
 #nd-docs-layout[data-dk-topbar] #nd-page .prose table {
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.625rem;
+  border-radius: 0;
   overflow: hidden;
-  background: var(--color-fd-card);
+  background: var(--dk-plate);
 }
 
 #nd-docs-layout[data-dk-topbar] #nd-page .prose table th {
   border: 0;
   border-bottom: 1px solid var(--color-fd-border);
-  background: color-mix(in oklab, var(--color-fd-foreground) 3%, var(--color-fd-card));
+  background: var(--dk-plate-bar);
   font-family: var(--font-code, var(--font-mono));
   font-size: 0.71875rem;
   font-weight: 600;
@@ -3140,23 +3273,6 @@ html:has(.dk-search[open]) {
 
 #nd-docs-layout[data-dk-topbar] #nd-page .prose table tbody tr:hover td {
   background: color-mix(in oklab, var(--dk-accent) 3.5%, transparent);
-}
-
-/* Obsidian callout frames matching code blocks — uniform 1px hairline, no left accent stripe. */
-#nd-docs-layout[data-dk-topbar] #nd-page .dk-callout {
-  border-radius: 0.625rem;
-  border-color: var(--color-fd-border);
-  background: var(--color-fd-card);
-}
-
-.dark #nd-docs-layout[data-dk-topbar] #nd-page .dk-callout {
-  background: #0f0f12;
-  border-color: hsl(0 0% 16%);
-}
-
-.dark #nd-docs-layout[data-dk-topbar] #nd-page .dk-callout-head {
-  background: #151519;
-  border-bottom-color: hsl(0 0% 16%);
 }
 
 /* ── Option B: Single-row minimal docs footer (`MinimalFooter`) ── */
@@ -3226,7 +3342,7 @@ html:has(.dk-search[open]) {
   display: inline-flex;
   align-items: stretch;
   height: 1.875rem;
-  border-radius: 0.5rem;
+  border-radius: 0;
   border: 1px solid var(--color-fd-border);
   background: var(--color-fd-card);
   overflow: hidden;
@@ -3512,13 +3628,13 @@ html:has(.dk-search[open]) {
   height: auto;
   margin: 1rem 0 1.5rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.625rem;
-  background: var(--color-fd-card);
+  border-radius: 0;
+  background: var(--dk-plate);
 }
 
 .dark #nd-page .dk-shot {
-  border-color: hsl(0 0% 16%);
-  background: #0f0f12;
+  border-color: var(--color-fd-border);
+  background: var(--dk-plate);
 }
 
 #nd-page .dk-shot-pair {
@@ -3545,8 +3661,8 @@ html:has(.dk-search[open]) {
   width: 100%;
   padding: 0.4375rem 0.5rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.5625rem;
-  background: var(--color-fd-card);
+  border-radius: 0;
+  background: var(--color-fd-background);
   text-align: left;
   cursor: pointer;
   transition: border-color 120ms, background-color 120ms;
@@ -3568,19 +3684,20 @@ html:has(.dk-search[open]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4375rem;
-  border: 1px solid color-mix(in oklab, var(--dk-accent) 32%, var(--color-fd-border));
-  background: color-mix(in oklab, var(--dk-accent) 12%, var(--color-fd-card));
-  color: var(--color-fd-primary);
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dk-tick-hover);
   flex: none;
 }
 
 .dark .dk-switcher-tile {
-  border-color: color-mix(in oklab, var(--dk-accent) 28%, var(--color-fd-border));
-  background: color-mix(in oklab, var(--dk-accent) 13%, var(--color-fd-card));
+  border: 0;
+  background: transparent;
   color: var(--dk-accent);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--dk-accent) 45%, transparent));
 }
 
 .dk-switcher-meta {
@@ -3626,7 +3743,7 @@ html:has(.dk-search[open]) {
   z-index: 50;
   padding: 0.25rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.625rem;
+  border-radius: 0;
   background: var(--color-fd-popover);
   color: var(--color-fd-popover-foreground);
   box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px -1px rgb(0 0 0 / 0.06);
@@ -3645,7 +3762,7 @@ html:has(.dk-search[open]) {
   gap: 0.5625rem;
   width: 100%;
   padding: 0.4375rem 0.5rem;
-  border-radius: 0.4375rem;
+  border-radius: 0;
   text-decoration: none;
   color: inherit;
   transition: background-color 100ms;
@@ -3685,26 +3802,63 @@ html:has(.dk-search[open]) {
 }
 
 .dk-link-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
   padding: 0.9375rem 1rem;
   border: 1px solid var(--color-fd-border);
-  border-radius: 0.625rem;
-  background: var(--color-fd-card);
+  border-radius: 0;
+  background: var(--color-fd-background);
   text-decoration: none;
   color: inherit;
-  transition: border-color 120ms, background-color 120ms, box-shadow 120ms;
+  transition: border-color 140ms, background-color 140ms;
 }
 
-.dk-link-card:hover {
-  border-color: color-mix(in oklab, var(--color-fd-foreground) 28%, var(--color-fd-border));
-  background: color-mix(in oklab, var(--color-fd-accent) 45%, var(--color-fd-card));
+.dk-link-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dk-accent), transparent);
+  opacity: 0;
+  transition: opacity 160ms;
+  pointer-events: none;
+  z-index: 2;
 }
 
+.dk-link-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--dk-tick-hover);
+  opacity: 0;
+  transition: opacity 160ms;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+}
+
+.dk-link-card:hover,
 .dk-shell-bp .dk-link-card:hover {
-  border-color: color-mix(in oklab, var(--dk-accent) 55%, var(--color-fd-border));
-  box-shadow: 0 8px 24px -14px color-mix(in oklab, var(--dk-accent) 30%, transparent);
+  border-color: var(--color-fd-border);
+  background: var(--dk-plate);
+  box-shadow: none;
+}
+
+.dk-link-card:hover::before,
+.dk-link-card:hover::after {
+  opacity: 1;
 }
 
 .dk-link-card:focus-visible {
@@ -3722,19 +3876,24 @@ html:has(.dk-search[open]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 0.375rem;
-  border: 1px solid var(--color-fd-border);
-  background: var(--color-fd-background);
-  color: var(--color-fd-foreground);
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fd-muted-foreground);
+  transition: color 140ms;
   flex: none;
 }
 
 .dk-link-card-icon svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   display: block;
+}
+
+.dk-link-card:hover .dk-link-card-icon {
+  color: var(--dk-tick-hover);
 }
 
 .dk-link-card-icon svg.is-stroke {
