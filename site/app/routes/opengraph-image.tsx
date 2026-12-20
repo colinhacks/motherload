@@ -19,14 +19,20 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ogSize } from '@/lib/og';
 
 // The dark theme of app/global.css, with its glow, and the dark code colours of lib/mdx-options.ts.
+// The plate, its tab strip, the chosen tab's wash and the corner brackets are darjeeling's
+// `--dk-plate`, `--dk-plate-bar`, `--dk-switch-on` and `--dk-tick` at 0.72 in that theme, as the
+// browser resolves them, since Satori reads no `color-mix()`.
 const color = {
   page: '#0D0E10',
   glow: 'radial-gradient(1100px 700px at 6% -14%, rgba(245, 165, 36, 0.15), rgba(245, 165, 36, 0) 70%)',
-  surface: '#14161A',
+  plate: '#040405',
+  plateBar: '#070809',
+  wash: 'rgba(248, 163, 35, 0.14)',
+  tick: 'rgba(151, 149, 143, 0.72)',
   border: '#2A2D33',
   headings: '#F6EEDF',
   muted: '#97958F',
-  ore: '#F5A524',
+  primary: '#FFB940',
   keyword: '#f5a524',
   plain: '#d0ccc4',
   string: '#f2d39a',
@@ -123,23 +129,55 @@ function Code({ lines }: { lines: Token[][] }) {
   );
 }
 
-/** A code panel under a strip of file tabs, the first one open, as the page's code tabs draw it. */
+// darjeeling's corner brackets are 6px arms 1.5px thick over a 1px border; over this card's 1.5px
+// border they are half as large again.
+const ARM = 9;
+const TICK = 2.25;
+
+/**
+ * The four corner brackets, laid over the border from its outer edge inward. They are an array of
+ * the panel's children rather than a component: Satori lays a fragment out as a box of its own,
+ * which the top two then sat in, at the panel's foot.
+ */
+const brackets = (['top', 'bottom'] as const).flatMap((v) =>
+  (['left', 'right'] as const).map((h) => (
+    <div
+      key={`${v}-${h}`}
+      style={{
+        position: 'absolute',
+        [v]: -1.5,
+        [h]: -1.5,
+        width: ARM,
+        height: ARM,
+        [`border${v === 'top' ? 'Top' : 'Bottom'}`]: `${TICK}px solid ${color.tick}`,
+        [`border${h === 'left' ? 'Left' : 'Right'}`]: `${TICK}px solid ${color.tick}`,
+      }}
+    />
+  )),
+);
+
+/**
+ * A code panel under a strip of file tabs, the first one open, as the page's code tabs draw it: a
+ * square plate with a bracket at each corner, the open tab on the accent's wash in the primary.
+ */
 function Window({ tabs, children, style }: { tabs: string[]; children: ReactNode; style?: CSSProperties }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', background: color.surface, border: `1.5px solid ${color.border}`, borderRadius: 16, ...style }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', padding: '0 14px', borderBottom: `1.5px solid ${color.border}`, height: 54 }}>
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', background: color.plate, border: `1.5px solid ${color.border}`, ...style }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '0 9px', background: color.plateBar, borderBottom: `1.5px solid ${color.border}`, height: 54 }}>
         {tabs.map((tab, i) => (
           <div
             key={tab}
             style={{
               display: 'flex',
-              padding: '0 12px 13px',
-              marginBottom: -1.5,
+              // 2px more under the label than over it: its x-height band sat 3px under the wash's
+              // centre (0.15em), where the page's own code tabs set it 0.06em under (og-tab
+              // measurement, 2026-12-20).
+              padding: '6px 12px 10px',
               fontFamily: MONO,
               fontWeight: 500,
               fontSize: 20,
-              color: i === 0 ? color.headings : color.muted,
-              borderBottom: `3px solid ${i === 0 ? color.ore : 'transparent'}`,
+              color: i === 0 ? color.primary : color.muted,
+              background: i === 0 ? color.wash : 'transparent',
             }}
           >
             {tab}
@@ -147,6 +185,7 @@ function Window({ tabs, children, style }: { tabs: string[]; children: ReactNode
         ))}
       </div>
       {children}
+      {brackets}
     </div>
   );
 }
