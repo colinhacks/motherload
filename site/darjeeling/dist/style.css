@@ -62,11 +62,20 @@
   --dk-popover-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.18);
   /* The one column of prose, headings, code, tab groups and tables ("The reading measure"). */
   --dk-column: 40rem;
-  /* Architectural drafting-plate surfaces and 6px corner-bracket tones. */
+  /* Architectural drafting-plate surfaces and 6px corner-bracket marks (`currentColor`). */
   --dk-plate: color-mix(in oklab, var(--color-fd-foreground) 3%, var(--color-fd-background));
   --dk-plate-bar: color-mix(in oklab, var(--color-fd-foreground) 5.5%, var(--color-fd-background));
   --dk-tick: var(--color-fd-muted-foreground);
   --dk-tick-hover: color-mix(in oklab, var(--dk-accent) 82%, var(--color-fd-primary));
+  --dk-corner-marks:
+    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
   /* Terminal transcripts: dimmed default output, SGR 2 faint text, and quieter `$ ` / `> ` prompt,
      keeping contrast on the card while staying clearly distinct at each step. */
   --dk-term-out: hsl(0, 0%, 42%);
@@ -768,11 +777,13 @@ code {
   text-decoration-color: currentColor;
 }
 
-/* ── Standalone fenced code blocks & code-tab plates ─────────────────────────
-   Non-clickable code plates carry sharp 0px hairlines, recessed plate surfaces, and steady neutral
-   6px L-corner brackets (opacity 0.72) that stay neutral on hover. Blocks nested inside code-tab
-   groups, Twoslash popovers/queries, or `.dk-plain-code` containers stay flat with no extra ticks. */
-#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki) {
+/* ── Standalone fenced code blocks, `<Tabs>` & code-tab plates ───────────────
+   Non-clickable code and tab plates carry sharp 0px hairlines, recessed plate surfaces, and steady
+   neutral 6px L-corner brackets (opacity 0.72) that stay neutral on hover. Blocks nested inside
+   code-tab groups, tabbed `<Tabs>` / `<VariantTabs>`, Twoslash popovers/queries, or `.dk-plain-code`
+   containers stay flat with no extra seam ticks; `<VariantTabs follow>` (`.dk-variant-follow`) has
+   no outer card, so its blocks keep their own standalone corner brackets. */
+#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .dk-tabs:not(.dk-variant-follow) figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki) {
   position: relative;
   border-radius: 0;
   border-color: var(--color-fd-border);
@@ -786,7 +797,7 @@ code {
   border-radius: 0;
 }
 
-#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki)::before {
+#nd-page figure.shiki:not(.dk-code-tabs figure.shiki, .dk-tabs:not(.dk-variant-follow) figure.shiki, .fd-twoslash-popover figure.shiki, .twoslash-query-line figure.shiki, .dk-plain-code figure.shiki)::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -794,18 +805,11 @@ code {
   z-index: 3;
   color: var(--dk-tick);
   opacity: 0.72;
-  background:
-    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+  background: var(--dk-corner-marks);
 }
 
-#nd-page .dk-code-tabs {
+#nd-page .dk-code-tabs,
+#nd-page .dk-tabs:not(.dk-variant-follow) {
   position: relative;
   border-radius: 0;
   border-color: var(--color-fd-border);
@@ -813,7 +817,8 @@ code {
   overflow: visible;
 }
 
-#nd-page .dk-code-tabs::before {
+#nd-page .dk-code-tabs::before,
+#nd-page .dk-tabs:not(.dk-variant-follow)::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -821,18 +826,17 @@ code {
   z-index: 3;
   color: var(--dk-tick);
   opacity: 0.72;
-  background:
-    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+  background: var(--dk-corner-marks);
 }
 
-#nd-page .dk-code-tabs figure.shiki {
+#nd-page .dk-tabs:not(.dk-variant-follow) > [role='tablist'] {
+  background: var(--dk-plate-bar);
+  border-bottom: 1px solid var(--color-fd-border);
+  border-radius: 0;
+}
+
+#nd-page .dk-code-tabs figure.shiki,
+#nd-page .dk-tabs:not(.dk-variant-follow) figure.shiki {
   border-radius: 0;
   background: var(--dk-plate);
   box-shadow: none;
@@ -1953,6 +1957,8 @@ html #nd-page .prose table {
    The name scrolls with the pages, so the top padding is the scroller's own, and the name leaves past
    the window's edge rather than under a band of the column's padding. */
 .dk-pages-scroll {
+  --dk-pages-pad: 0.625rem;
+  --dk-pages-bar: 2px;
   flex: 1;
   min-height: 0;
   margin-inline-start: -0.75rem;
@@ -1970,7 +1976,8 @@ html #nd-page .prose table {
   height: 1.5rem;
   display: flex;
   align-items: center;
-  padding-inline: 0.625rem;
+  /* Align label text with .dk-pages-item / .dk-pages-link text (inline padding + left accent bar). */
+  padding-inline: calc(var(--dk-pages-pad, 0.625rem) + var(--dk-pages-bar, 2px)) var(--dk-pages-pad, 0.625rem);
   font-variant-caps: all-petite-caps;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -1981,7 +1988,8 @@ html #nd-page .prose table {
 
 /* A label's 24px row sits 4px over its first entry, so the label reads as the group's own. */
 .dk-pages-label + .dk-pages-item,
-.dk-pages-label + .dk-pages-link {
+.dk-pages-label + .dk-pages-link,
+.dk-pages-label + .dk-pages-row {
   margin-top: 0.25rem;
 }
 
@@ -1993,9 +2001,9 @@ html #nd-page .prose table {
   align-items: center;
   gap: 0.375rem;
   min-height: 2rem;
-  padding-inline: 0.625rem;
+  padding-inline: var(--dk-pages-pad, 0.625rem);
   border-radius: 0;
-  border-inline-start: 2px solid transparent;
+  border-inline-start: var(--dk-pages-bar, 2px) solid transparent;
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-fd-muted-foreground);
@@ -2005,7 +2013,7 @@ html #nd-page .prose table {
 button.dk-pages-item {
   width: 100%;
   border: 0;
-  border-inline-start: 2px solid transparent;
+  border-inline-start: var(--dk-pages-bar, 2px) solid transparent;
   background: transparent;
   text-align: start;
   font-family: inherit;
@@ -2028,6 +2036,65 @@ button.dk-pages-item {
 .dark .dk-pages-item[aria-current='page'] {
   border-inline-start-color: var(--dk-accent);
   background: color-mix(in oklab, var(--dk-accent) 13%, transparent);
+}
+
+/* A linked parent row pairs its navigating link with an independent chevron toggle button while
+   sharing one full-width hover and active wash. */
+.dk-pages-row {
+  display: flex;
+  align-items: stretch;
+  transition: background-color 120ms;
+}
+
+.dk-pages-row:hover {
+  background: color-mix(in oklab, var(--color-fd-foreground) 4.5%, transparent);
+}
+
+.dk-pages-row:has(> .dk-pages-item[aria-current='page']) {
+  background: color-mix(in oklab, var(--dk-accent) 11%, transparent);
+}
+
+.dark .dk-pages-row:has(> .dk-pages-item[aria-current='page']) {
+  background: color-mix(in oklab, var(--dk-accent) 13%, transparent);
+}
+
+.dk-pages-row > .dk-pages-item {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 0.25rem;
+}
+
+.dk-pages-row > .dk-pages-item:hover,
+.dk-pages-row > .dk-pages-item[aria-current='page'],
+.dark .dk-pages-row > .dk-pages-item[aria-current='page'] {
+  background: transparent;
+}
+
+.dk-pages-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem var(--dk-pages-pad, 0.625rem);
+  border: 0;
+  background: transparent;
+  color: var(--color-fd-muted-foreground);
+  cursor: pointer;
+  transition: color 120ms, background-color 120ms;
+}
+
+.dk-pages-row:has(> .dk-pages-item[aria-current='page']) > .dk-pages-toggle {
+  color: var(--color-fd-headings);
+}
+
+.dk-pages-toggle:hover {
+  color: var(--color-fd-foreground);
+  background: color-mix(in oklab, var(--color-fd-foreground) 5%, transparent);
+}
+
+.dk-pages-toggle:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: -2px;
 }
 
 /* A page named for a file (`code` in its entry) is a chip, as a code token in the table of contents
@@ -2118,15 +2185,16 @@ button.dk-pages-item {
   white-space: nowrap;
 }
 
-/* Expandable sidebar items (`expandable: true` or open `items`): right-aligned disclosure chevron. */
-.dk-pages-item[data-dk-expandable]::after {
+/* Expandable sidebar items (`expandable: true`, folder buttons, or linked-parent toggles): right-aligned disclosure chevron.
+   Resting opacity 0.8 keeps the folded control >= 3:1 (WCAG 1.4.11) on Darjeeling's default neutral light palette (3.04:1) and dark (4.29:1). */
+.dk-pages-item[data-dk-expandable]::after,
+.dk-pages-toggle::after {
   content: '';
-  margin-inline-start: auto;
   width: 0.875rem;
   height: 0.875rem;
   flex: none;
   background-color: currentColor;
-  opacity: 0.55;
+  opacity: 0.8;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")
     center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")
@@ -2135,19 +2203,33 @@ button.dk-pages-item {
   transition: transform 140ms ease, opacity 120ms ease;
 }
 
+.dk-pages-item[data-dk-expandable]::after {
+  margin-inline-start: auto;
+}
+
+/* Beside a chip the chevron takes no free space of its own, so the chip stays flush against it. */
+.dk-pages-item[data-dk-expandable]:has(> .dk-pages-chip)::after {
+  margin-inline-start: 0.125rem;
+}
+
 .dk-pages-item[data-dk-expandable]:hover::after,
 .dk-pages-item[data-dk-expandable][aria-current='page']::after,
-.dk-pages-item[data-dk-expanded]::after {
+.dk-pages-item[data-dk-expanded]::after,
+.dk-pages-row:hover > .dk-pages-toggle::after,
+.dk-pages-toggle:hover::after,
+.dk-pages-toggle[data-dk-expanded]::after {
   opacity: 0.92;
 }
 
-.dk-pages-item[data-dk-expanded]::after {
+.dk-pages-item[data-dk-expanded]::after,
+.dk-pages-toggle[data-dk-expanded]::after {
   transform: translateY(0.5px) rotate(90deg);
 }
 
-/* Nested pages sit a level in beside a quiet hairline. */
+/* Nested pages sit a level in beside a quiet hairline aligned under the parent row's text. */
 .dk-pages-sub {
-  margin: 0.1875rem 0 0.375rem 0.625rem;
+  margin-block: 0.1875rem 0.375rem;
+  margin-inline: calc(var(--dk-pages-pad, 0.625rem) + var(--dk-pages-bar, 2px)) 0;
   padding-inline-start: 0.5rem;
   border-inline-start: 1px solid var(--color-fd-border);
 }
@@ -2192,6 +2274,10 @@ button.dk-pages-item {
   cursor: pointer;
 }
 
+.dk-pages-menu > svg {
+  flex: none;
+}
+
 .dk-pages-menu > span {
   overflow: hidden;
   white-space: nowrap;
@@ -2204,11 +2290,17 @@ button.dk-pages-item {
   }
 }
 
-/* A page with no headings has no strip of its own, so the button is the whole strip. */
+/* A page with no headings has no strip of its own, so the button is the whole strip.
+   When the TOC popover strip is present, its own bottom border spans the full row, so suppress
+   the menu button's bottom border color to avoid doubling the hairline. */
 @media (max-width: 63.99rem) {
   #nd-docs-layout[data-dk-pages]:not(:has([data-toc-popover])) .dk-pages-menu {
     width: 100%;
     border-inline-end: 0;
+  }
+
+  #nd-docs-layout[data-dk-pages]:has([data-toc-popover]) .dk-pages-menu {
+    border-block-end-color: transparent;
   }
 
   #nd-docs-layout[data-dk-pages] [data-toc-popover-trigger] {
@@ -2294,15 +2386,7 @@ button.dk-pages-item {
   color: var(--dk-tick-hover);
   opacity: 0;
   transition: opacity 160ms;
-  background:
-    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+  background: var(--dk-corner-marks);
 }
 
 #nd-page .dk-pager a:hover {
@@ -3101,7 +3185,7 @@ html:has(.dk-search[open]) {
 
   #nd-docs-layout[data-dk-topbar]:not([data-dk-pages]) #nd-toc .overflow-auto a {
     font-size: 0.8125rem;
-    line-height: 1.38;
+    line-height: 1.125rem;
   }
 
   #nd-docs-layout[data-dk-topbar]:not([data-dk-pages]) #nd-page {
@@ -3175,7 +3259,7 @@ html:has(.dk-search[open]) {
 
   #nd-docs-layout[data-dk-pages] #nd-toc .overflow-auto a {
     font-size: 0.8125rem;
-    line-height: 1.38;
+    line-height: 1.125rem;
   }
 }
 
@@ -3838,15 +3922,7 @@ html:has(.dk-search[open]) {
   color: var(--dk-tick-hover);
   opacity: 0;
   transition: opacity 160ms;
-  background:
-    linear-gradient(currentColor, currentColor) 0 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 1.5px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 6px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 6px no-repeat;
+  background: var(--dk-corner-marks);
 }
 
 .dk-link-card:hover,
