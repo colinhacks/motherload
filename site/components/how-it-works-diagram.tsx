@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 
 // The site's theme variables, so the figure follows the light and dark themes as the text does.
 const color = {
-  text: 'var(--color-fd-foreground)',
-  muted: 'var(--color-fd-muted-foreground)',
-  headings: 'var(--color-fd-headings)',
-  border: 'var(--color-fd-border)',
+  text: 'var(--color-dk-foreground)',
+  muted: 'var(--color-dk-muted-foreground)',
+  headings: 'var(--color-dk-headings)',
+  border: 'var(--color-dk-border)',
   plate: 'var(--dk-plate)',
   tick: 'var(--dk-tick)',
-  accent: 'var(--color-fd-primary)',
+  accent: 'var(--color-dk-primary)',
 };
 const mono = 'var(--font-code), ui-monospace, monospace';
 const sans = 'var(--font-text), ui-sans-serif, system-ui, sans-serif';

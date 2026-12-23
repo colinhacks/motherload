@@ -352,7 +352,7 @@ export function PopupTrigger(props: ComponentProps<typeof Twoslash.PopupTrigger>
     if (!pinned) return;
     const unpinOutside = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (!trigger.current?.contains(target) && !target.closest('.fd-twoslash-popover')) setPinned(false);
+      if (!trigger.current?.contains(target) && !target.closest('.dk-twoslash-popover')) setPinned(false);
     };
     const unpinOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && setPinned(false);
     document.addEventListener('click', unpinOutside, true);

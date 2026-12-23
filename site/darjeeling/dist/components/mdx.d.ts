@@ -19,9 +19,9 @@ declare module 'mdx/types.js' {
     }
 }
 /**
- * The MDX components every page gets: Fumadocs' defaults (./mdx-defaults.tsx); headings with the link icon in the left
- * margin and the copy-as-Markdown button (./heading.tsx); accordions whose closed items are in the
- * HTML (./accordion.tsx); Fumadocs' tabs, every panel rendered; the quiet `<Details>`; the callout
+ * The MDX components every page gets: the plain ones (./mdx-defaults.tsx); headings with the link
+ * icon in the left margin and the copy-as-Markdown button (./heading.tsx); accordions whose closed
+ * items are in the HTML (./accordion.tsx); tabs, every panel rendered (./tabs.tsx); the quiet `<Details>`; the callout
  * with its header bar (./callout.tsx); code-tab groups that put a shared file name at the end of the
  * strip (./code-tabs.tsx); and Twoslash's popups, opening fast. A site spreads its own components
  * over these (its variant tabs, its agent card with its title, its figures).

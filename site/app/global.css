@@ -20,7 +20,7 @@
    grays and amber; by night, coal-black surfaces lit by amber, with a faint
    glow from the top left. `--ore` is the amber that marks links, the open type
    name, the active table-of-contents entry and inline code (darjeeling's
-   `--dk-accent`); `--color-fd-primary` is a deeper amber wherever the accent
+   `--dk-accent`); `--color-dk-primary` is a deeper amber wherever the accent
    carries text. Code takes the same palette through Shiki's colour
    replacements (lib/mdx-options.ts); every one of its colours is at WCAG AA
    or better on the code blocks, the popups and the page, in both themes. ── */
@@ -37,56 +37,56 @@
   --dk-star: var(--ore);
   --dk-popover-shadow: 0 8px 24px -8px rgb(28 25 23 / 0.18);
 
-  --color-fd-background: #F7F6F3;
-  --color-fd-foreground: #262421;
-  --color-fd-headings: #121110;
-  --color-fd-muted: #EDEBE6;
-  --color-fd-muted-foreground: #625D54;
-  --color-fd-popover: #FFFFFF;
-  --color-fd-popover-foreground: #262421;
-  --color-fd-card: #F1EFEA;
-  --color-fd-card-foreground: #262421;
-  --color-fd-border: #DCD8CF;
-  --color-fd-primary: #8A5200;
-  --color-fd-primary-foreground: #FFFFFF;
-  --color-fd-secondary: #EFEDE8;
-  --color-fd-secondary-foreground: #262421;
-  --color-fd-accent: #E5E2DA;
-  --color-fd-accent-foreground: #121110;
-  --color-fd-ring: #C77700;
+  --color-dk-background: #F7F6F3;
+  --color-dk-foreground: #262421;
+  --color-dk-headings: #121110;
+  --color-dk-muted: #EDEBE6;
+  --color-dk-muted-foreground: #625D54;
+  --color-dk-popover: #FFFFFF;
+  --color-dk-popover-foreground: #262421;
+  --color-dk-card: #F1EFEA;
+  --color-dk-card-foreground: #262421;
+  --color-dk-border: #DCD8CF;
+  --color-dk-primary: #8A5200;
+  --color-dk-primary-foreground: #FFFFFF;
+  --color-dk-secondary: #EFEDE8;
+  --color-dk-secondary-foreground: #262421;
+  --color-dk-accent: #E5E2DA;
+  --color-dk-accent-foreground: #121110;
+  --color-dk-ring: #C77700;
 
-  --color-fd-info: hsl(212, 45%, 42%);
-  --color-fd-warning: hsl(36, 90%, 34%);
-  --color-fd-success: hsl(150, 40%, 32%);
-  --color-fd-error: hsl(2, 60%, 45%);
+  --color-dk-info: hsl(212, 45%, 42%);
+  --color-dk-warning: hsl(36, 90%, 34%);
+  --color-dk-success: hsl(150, 40%, 32%);
+  --color-dk-error: hsl(2, 60%, 45%);
 }
 
 .dark {
   --ore: #F5A524;
   --dk-wash-toc: 10%;
 
-  --color-fd-background: #0D0E10;
-  --color-fd-foreground: #D0CCC4;
-  --color-fd-headings: #F6EEDF;
-  --color-fd-muted: #17191C;
-  --color-fd-muted-foreground: #97958F;
-  --color-fd-popover: #181A1E;
-  --color-fd-popover-foreground: #D0CCC4;
-  --color-fd-card: #14161A;
-  --color-fd-card-foreground: #D0CCC4;
-  --color-fd-border: #272A2F;
-  --color-fd-primary: #FFB940;
-  --color-fd-primary-foreground: #0D0E10;
-  --color-fd-secondary: #121417;
-  --color-fd-secondary-foreground: #D0CCC4;
-  --color-fd-accent: #212429;
-  --color-fd-accent-foreground: #F6EEDF;
-  --color-fd-ring: #F5A524;
+  --color-dk-background: #0D0E10;
+  --color-dk-foreground: #D0CCC4;
+  --color-dk-headings: #F6EEDF;
+  --color-dk-muted: #17191C;
+  --color-dk-muted-foreground: #97958F;
+  --color-dk-popover: #181A1E;
+  --color-dk-popover-foreground: #D0CCC4;
+  --color-dk-card: #14161A;
+  --color-dk-card-foreground: #D0CCC4;
+  --color-dk-border: #272A2F;
+  --color-dk-primary: #FFB940;
+  --color-dk-primary-foreground: #0D0E10;
+  --color-dk-secondary: #121417;
+  --color-dk-secondary-foreground: #D0CCC4;
+  --color-dk-accent: #212429;
+  --color-dk-accent-foreground: #F6EEDF;
+  --color-dk-ring: #F5A524;
 
-  --color-fd-info: hsl(212, 60%, 70%);
-  --color-fd-warning: hsl(40, 90%, 60%);
-  --color-fd-success: hsl(150, 40%, 60%);
-  --color-fd-error: hsl(2, 70%, 68%);
+  --color-dk-info: hsl(212, 60%, 70%);
+  --color-dk-warning: hsl(40, 90%, 60%);
+  --color-dk-success: hsl(150, 40%, 60%);
+  --color-dk-error: hsl(2, 70%, 68%);
 }
 
 /* The lantern's glow: a faint amber light from the top left of the dark page. */
@@ -129,7 +129,7 @@
   max-width: 100%;
   margin: 0 auto 24px;
   font-size: 13px;
-  color: var(--color-fd-muted-foreground);
+  color: var(--color-dk-muted-foreground);
 }
 
 .ml-showcase-controls {
@@ -145,19 +145,19 @@
   display: inline-flex;
   gap: 1px;
   padding: 2px;
-  border: 1px solid var(--color-fd-border);
-  background: var(--color-fd-background);
+  border: 1px solid var(--color-dk-border);
+  background: var(--color-dk-background);
 }
 
 .ml-segmented button {
   padding: 3px 10px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--color-fd-muted-foreground);
+  color: var(--color-dk-muted-foreground);
 }
 
 .ml-segmented button[aria-pressed='true'] {
-  color: var(--color-fd-primary);
+  color: var(--color-dk-primary);
   background: var(--dk-switch-on);
 }
 
@@ -193,7 +193,7 @@
   margin-bottom: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--color-fd-muted-foreground);
+  color: var(--color-dk-muted-foreground);
 }
 
 .ml-shot-meta button {
@@ -257,7 +257,7 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--color-fd-muted-foreground);
+  color: var(--color-dk-muted-foreground);
 }
 
 .ml-showcase[data-logo='off'] .ml-shot-logo {
@@ -288,7 +288,7 @@
 
 /* Each block is a plate as the docs page draws its code: square, on darjeeling's recessed plate
    colours, with a neutral 6px bracket at each corner over the border (darjeeling's style.css draws
-   those only inside the docs page, `#nd-page`, which the showcase is not). */
+   those only inside the docs page, `#dk-page`, which the showcase is not). */
 .ml-split::after,
 .ml-tabs > .dk-code-tabs::before {
   content: '';
@@ -312,7 +312,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(42%, max-content);
   width: 1120px;
-  border: 1px solid var(--color-fd-border);
+  border: 1px solid var(--color-dk-border);
   background: var(--dk-plate);
   box-shadow: var(--shot-shadow);
 }
@@ -324,7 +324,7 @@
 }
 
 .ml-split > figure + figure {
-  border-left: 1px solid var(--color-fd-border);
+  border-left: 1px solid var(--color-dk-border);
 }
 
 .ml-split > figure > div:first-child {
@@ -358,8 +358,10 @@
   padding-inline: 10px;
 }
 
+/* A tab is as tall for its 15px label as the hero's is for its 11px one (24px). */
 .ml-tabs [role='tablist'] > [role='tab'] {
-  padding: 12px 10px;
+  padding: 7px 10px 5px;
+  line-height: 20px;
   font-family: var(--font-mono);
   font-size: 15px;
 }
@@ -469,7 +471,7 @@ html:has(.ml-showcase) {
   --dk-code-size: var(--shot-code-size);
 }
 
-html:has(.ml-showcase) .fd-twoslash-popover {
+html:has(.ml-showcase) .dk-twoslash-popover {
   /* Its width is capped at its block's (components/showcase.tsx). */
   min-width: 0;
   max-width: none;
@@ -479,7 +481,7 @@ html:has(.ml-showcase) .fd-twoslash-popover {
 }
 
 /* The type is a code block of its own inside the card, which darjeeling sets at 13px. */
-html:has(.ml-showcase) .fd-twoslash-popover [role='region'],
+html:has(.ml-showcase) .dk-twoslash-popover [role='region'],
 html:has(.ml-showcase) .twoslash-popup-code {
   font-size: var(--shot-code-size) !important;
   line-height: 1.7;
