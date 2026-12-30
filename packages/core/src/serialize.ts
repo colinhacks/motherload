@@ -4,7 +4,7 @@
 /** What the parsers hand over, after `normalize` in each format: JSON's values plus the few that JSON lacks. */
 export type Value = null | boolean | number | bigint | string | Date | readonly Value[] | { readonly [key: string]: Value };
 
-/** A value the module cannot carry (a YAML `!!binary`, a Map with object keys); `path` names where it is. */
+/** A value the module cannot carry (a YAML `!!binary`, a Map with object keys, an object inside itself); `path` names where it is. */
 export class UnsupportedValue extends Error {
   readonly path: readonly (string | number)[];
   constructor(message: string, path: readonly (string | number)[]) {
@@ -21,15 +21,16 @@ const isPlainObject = (value: object): value is { readonly [key: string]: Value 
 const describe = (value: unknown): string =>
   value === undefined ? "undefined" : typeof value === "object" && value !== null ? (value.constructor?.name ?? "object") : typeof value;
 
-function check(value: unknown, path: (string | number)[]): asserts value is Value {
+function check(value: unknown, path: (string | number)[], parents: readonly object[]): asserts value is Value {
   if (value === null || typeof value === "boolean" || typeof value === "number" || typeof value === "bigint" || typeof value === "string") return;
   if (value instanceof Date) return;
+  if (typeof value === "object" && parents.includes(value)) throw new UnsupportedValue("A value inside itself cannot be carried by a module", path);
   if (Array.isArray(value)) {
-    value.forEach((item, i) => check(item, [...path, i]));
+    value.forEach((item, i) => check(item, [...path, i], [...parents, value]));
     return;
   }
   if (typeof value === "object" && isPlainObject(value)) {
-    for (const key of Object.keys(value)) check(value[key], [...path, key]);
+    for (const key of Object.keys(value)) check(value[key], [...path, key], [...parents, value]);
     return;
   }
   throw new UnsupportedValue(`A ${describe(value)} cannot be carried by a module`, path);
@@ -37,7 +38,7 @@ function check(value: unknown, path: (string | number)[]): asserts value is Valu
 
 /** Throws `UnsupportedValue` for anything outside `Value`. */
 export function assertValue(value: unknown): asserts value is Value {
-  check(value, []);
+  check(value, [], []);
 }
 
 const IDENT = /^[A-Za-z_$][\w$]*$/;

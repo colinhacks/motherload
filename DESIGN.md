@@ -68,7 +68,8 @@ Both pass the suite and are maintained. yaml was chosen for its error ranges (a 
 - **Merge keys (`<<`) are read** (`merge: true`), so a file can share a block of settings between sections (`lab/basic/app.yaml`).
 - **A duplicate key is an error,** the library's default.
 - **Several documents (`---`) are the list of their values,** in order, typed as a readonly tuple of them; one document is its value; a file with no document is `null`. Refusing a multi-document file was the alternative; it would make a whole class of files unimportable. A single document whose value is a list reads the same as several documents; a `documents` export would tell them apart, and the maintainer kept the one shape on 2026-10-06, because each import is typed exactly from its file, so its author sees the shape it has.
-- A YAML value no module can carry (`!!binary`, `!!set`, a Map with object keys under YAML 1.1) is a diagnostic naming its path.
+- A YAML value no module can carry (`!!binary`, `!!set`, a Map with object keys under YAML 1.1, a list or mapping that holds an alias to itself) is a diagnostic naming its path.
+- **An alias with no anchor before it is a diagnostic at the alias.** The library leaves it out of a document's `errors` and throws from `toJS`, with no place. Whatever else `toJS` throws, such as its limit on expanding aliases, is a diagnostic at the start of the document.
 
 ## The JSON5 parser: json5
 

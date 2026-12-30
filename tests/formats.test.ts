@@ -77,6 +77,30 @@ test("YAML: a duplicate key is an error at the key", () => {
   assert.equal(parsed.problems[0]!.start, 5);
 });
 
+test("YAML: an alias with no anchor before it is an error at the alias", () => {
+  const source = "a: 1\nb: *nope\n";
+  const parsed = parseYamlFile(source);
+  assert(!parsed.ok);
+  assert.deepEqual(parsed.problems.map((p) => [p.message, source.slice(p.start, p.start + p.length)]), [["The alias *nope has no anchor before it.", "*nope"]]);
+});
+
+test("YAML: an alias inside the value it names is refused with its path", () => {
+  const parsed = parseYamlFile("a: &a [1, *a]\n");
+  assert(!parsed.ok);
+  assert.equal(parsed.problems[0]!.message, "A value inside itself cannot be carried by a module at a.1.");
+  // The same value twice is not circular.
+  assert.deepEqual(value(parseYamlFile("a: &a [1]\nb: [*a, *a]\n")), { a: [1], b: [[1], [1]] });
+});
+
+test("YAML: what yaml refuses after parsing is a problem in its document", () => {
+  const merge = parseYamlFile("a: 1\n---\n<<: 5\n");
+  assert(!merge.ok);
+  assert.deepEqual([merge.problems[0]!.message, merge.problems[0]!.start], ["Merge sources must be maps or map aliases", 9]);
+  const many = parseYamlFile(`base: &b {x: 1}\n${Array.from({ length: 150 }, (_, i) => `k${i}: *b\n`).join("")}`);
+  assert(!many.ok);
+  assert.match(many.problems[0]!.message, /^Excessive alias count/);
+});
+
 test("JSON5: its extensions, and an error at its place", () => {
   assert.deepEqual(value(parseJson5File("{a: 'x', b: 0x10, c: [1,],}")), { a: "x", b: 16, c: [1] });
   const parsed = parseJson5File("{a: 1,\n b: ?}");
