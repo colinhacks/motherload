@@ -13,7 +13,7 @@ export default defineSite({
   description: 'Import data files into TypeScript as typed modules.',
   author: { name: 'Colin McDonnell', url: 'https://github.com/colinhacks' },
   x: { creator: '@colinhacks' },
-  footer: 'Released under the MIT License. Copyright © 2026 Colin McDonnell.',
+  footer: 'Released under the MIT License. Copyright © 2027 Colin McDonnell.',
   color: '#0D0E10',
   ogAlt,
   software: { language: 'TypeScript', platform: 'Node.js', license: 'https://opensource.org/licenses/MIT' },
